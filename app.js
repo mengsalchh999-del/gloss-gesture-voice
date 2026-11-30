@@ -1,40 +1,15 @@
-// GLOSS: MediaPipe hand gesture -> phrase -> speech prototype.
-// Five example mappings only. NOT a sign-language or emotion translator.
+// GLOSS: MediaPipe hand, face and body landmarks -> enrolled signing sequence -> local speech.
+// Similarity matching, NOT general sign-language translation.
 let FilesetResolver;
-let GestureRecognizer;
+let HandLandmarker;
 let FaceLandmarker;
 let PoseLandmarker;
 
 const VERSION = "0.10.34";
 const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}/wasm`;
-const GESTURE_MODEL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
+const HAND_MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
 const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 const POSE_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
-const HOLD_DURATION = 850;
-const MIN_CONFIDENCE = 0.65;
-const NO_GESTURE_RESET_MS = 650;
-const STORAGE_KEY = "gloss_phrase_mappings_v1";
-const DEFAULT_PHRASES = {
-  Open_Palm: "Hello.",
-  Closed_Fist: "Stop.",
-  Thumb_Up: "Yes!",
-  Victory: "Thank you.",
-  Pointing_Up: "I need help.",
-};
-const GESTURE_NAMES = {
-  Open_Palm: "Open palm",
-  Closed_Fist: "Closed fist",
-  Thumb_Up: "Thumbs up",
-  Victory: "Victory",
-  Pointing_Up: "Pointing up",
-};
-const GESTURE_EMOJI = {
-  Open_Palm: "✋",
-  Closed_Fist: "✊",
-  Thumb_Up: "👍",
-  Victory: "✌️",
-  Pointing_Up: "☝️",
-};
 const HAND_CONNECTIONS = [
   [0,1],[1,2],[2,3],[3,4],
   [0,5],[5,6],[6,7],[7,8],
@@ -49,7 +24,7 @@ const canvas = $("trackingCanvas");
 const ctx = canvas.getContext("2d");
 
 let stream = null;
-let gestureRecognizer = null;
+let handLandmarker = null;
 let faceLandmarker = null;
 let poseLandmarker = null;
 let lastPoseResult = null;
@@ -60,32 +35,12 @@ let frameId = 0;
 let lastVideoTime = -1;
 let lastHandDetection = -Infinity;
 let lastFaceDetection = -Infinity;
-let currentCandidate = null;
-let candidateSince = 0;
-let lastCommitted = null;
-let lostSince = 0;
 let currentPhrase = "";
 let showLandmarks = true;
 let mirrored = true;
-let mappings = loadMappings();
 let lastHandResult = null;
 let lastFaceResult = null;
 const history = [];
-
-function loadMappings() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    const result = { ...DEFAULT_PHRASES };
-    for (const name of Object.keys(result)) {
-      if (typeof stored[name] === "string" && stored[name].trim()) {
-        result[name] = stored[name].trim().slice(0, 100);
-      }
-    }
-    return result;
-  } catch {
-    return { ...DEFAULT_PHRASES };
-  }
-}
 
 function message(text, isError = false) {
   $("alert").textContent = text;
@@ -93,7 +48,6 @@ function message(text, isError = false) {
 }
 function setModelStatus(text) { $("modelStatus").textContent = text; }
 function pipeline(id, on) { $(id).classList.toggle("on", Boolean(on)); }
-function showConfidence(score) { $("confidenceCaption").textContent = `${Math.round(score * 100)}%`; }
 function setPhrase(text, gestureLabel) {
   $("spokenPhrase").textContent = text;
   $("spokenSub").textContent = gestureLabel;
@@ -105,52 +59,6 @@ function clock() {
 }
 clock();
 setInterval(clock, 1000);
-
-function renderEditor() {
-  const editor = $("mappingEditor");
-  editor.replaceChildren();
-  for (const [gesture, label] of Object.entries(GESTURE_NAMES)) {
-    const row = document.createElement("div");
-    row.className = "map-row";
-    const name = document.createElement("label");
-    const id = `map-${gesture}`;
-    name.htmlFor = id;
-    name.textContent = label;
-    const input = document.createElement("input");
-    input.id = id;
-    input.maxLength = 100;
-    input.value = mappings[gesture];
-    input.setAttribute("aria-label", `${label} spoken phrase`);
-    row.append(name, input);
-    editor.append(row);
-  }
-}
-renderEditor();
-
-$("saveMappings").addEventListener("click", () => {
-  const saved = {};
-  for (const name of Object.keys(DEFAULT_PHRASES)) {
-    const text = $(`map-${name}`).value.trim();
-    if (!text) {
-      message(`Please enter a phrase for ${GESTURE_NAMES[name]}.`, true);
-      return;
-    }
-    saved[name] = text.slice(0, 100);
-  }
-  mappings = saved;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-    message("Your five phrase mappings are saved in this browser.");
-  } catch {
-    message("Mappings are updated for this session, but browser storage is unavailable.");
-  }
-  document.querySelectorAll(".gesture-card").forEach((card, index) => {
-    card.querySelector("strong").textContent = mappings[Object.keys(DEFAULT_PHRASES)[index]];
-  });
-});
-for (const [index, name] of Object.keys(DEFAULT_PHRASES).entries()) {
-  document.querySelectorAll(".gesture-card")[index].querySelector("strong").textContent = mappings[name];
-}
 
 function updateCameraUI(running) {
   active = running;
@@ -164,26 +72,25 @@ function updateCameraUI(running) {
   $("idleStart").disabled = starting;
   $("cameraButton").disabled = starting;
   pipeline("handPipeline", running);
-  pipeline("voicePipeline", running && $("speechToggle").checked && "speechSynthesis" in window);
+  pipeline("voicePipeline", running && "speechSynthesis" in window);
+  pipeline("phrasePipeline", running);
   if (!running) {
-    $("detectionBubble").hidden = true;
     $("frameCount").textContent = "NO HAND DETECTED";
     pipeline("facePipeline", false);
-    pipeline("phrasePipeline", false);
     clearCues();
   }
 }
 
 async function initializeModels() {
-  if (gestureRecognizer) return;
+  if (handLandmarker) return;
   setModelStatus("LOADING HAND MODEL...");
   // Lazy load so the interface stays usable if the user is offline.
   const mediapipe = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}/vision_bundle.mjs`);
-  ({ FilesetResolver, GestureRecognizer, FaceLandmarker, PoseLandmarker } = mediapipe);
+  ({ FilesetResolver, HandLandmarker, FaceLandmarker, PoseLandmarker } = mediapipe);
   const vision = await FilesetResolver.forVisionTasks(WASM_URL);
   // CPU mode works broadly, including Macs without a supported WebGL configuration.
-  gestureRecognizer = await GestureRecognizer.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: GESTURE_MODEL, delegate: "CPU" },
+  handLandmarker = await HandLandmarker.createFromOptions(vision, {
+    baseOptions: { modelAssetPath: HAND_MODEL, delegate: "CPU" },
     runningMode: "VIDEO",
     numHands: 2,
     minHandDetectionConfidence: 0.5,
@@ -247,17 +154,14 @@ async function startCamera() {
     lastFaceResult = null;
     lastPoseResult = null;
     lastPoseDetection = -Infinity;
-    currentCandidate = null;
-    lastCommitted = null;
-    lostSince = 0;
     updateCameraUI(true);
-    message("Camera is live. Hold a listed gesture steady for about one second.");
+    message("Camera live. Enroll phrases in Sentence Lab below, then enable Live Auto-Speak beside this camera.");
     frameId = requestAnimationFrame(renderLoop);
   } catch (error) {
     console.error(error);
     releaseStream();
     updateCameraUI(false);
-    setModelStatus(gestureRecognizer ? "MODEL READY" : "MODELS NOT LOADED");
+    setModelStatus(handLandmarker ? "MODEL READY" : "MODELS NOT LOADED");
     message(`Could not start camera: ${error.message || "Unknown error"}. Check permission and internet access.`, true);
   } finally {
     starting = false;
@@ -285,11 +189,8 @@ function stopCamera() {
   lastFaceResult = null;
   lastPoseResult = null;
   window.GlossSentenceLab?.cameraStopped();
-  currentCandidate = null;
-  lastCommitted = null;
-  lostSince = 0;
   updateCameraUI(false);
-  setModelStatus(gestureRecognizer ? "MODELS READY" : "MODELS NOT LOADED");
+  setModelStatus(handLandmarker ? "MODELS READY" : "MODELS NOT LOADED");
   message("Camera stopped. No webcam video has been saved or uploaded by this app.");
 }
 $("cameraButton").addEventListener("click", () => active ? stopCamera() : startCamera());
@@ -305,13 +206,6 @@ $("landmarksButton").addEventListener("click", () => {
   $("landmarksButton").setAttribute("aria-pressed", String(showLandmarks));
   if (!showLandmarks) ctx.clearRect(0, 0, canvas.width, canvas.height);
 });
-$("speechToggle").addEventListener("change", () => {
-  const enabled = $("speechToggle").checked;
-  pipeline("voicePipeline", active && enabled && "speechSynthesis" in window);
-  if (!enabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
-  message(enabled ? "Automatic voice enabled." : "Automatic voice muted. Replay is still available.");
-});
-
 function drawLine(a, b, color = "#b8ffe5", lineWidth = 2) {
   ctx.beginPath();
   ctx.moveTo(a.x * canvas.width, a.y * canvas.height);
@@ -402,45 +296,10 @@ function updateFace(result) {
   $("cueOrb").textContent = strongCue ? top.icon : "◎";
 }
 
-function updateCandidate(gesture, score, now) {
-  const valid = gesture && Object.hasOwn(mappings, gesture) && score >= MIN_CONFIDENCE;
-  pipeline("phrasePipeline", valid);
-  if (!valid) {
-    $("detectionBubble").hidden = true;
-    currentCandidate = null;
-    if (!lostSince) lostSince = now;
-    if (now - lostSince > NO_GESTURE_RESET_MS) lastCommitted = null;
-    document.querySelectorAll(".gesture-card").forEach(el => el.classList.remove("highlight"));
-    return;
-  }
-  lostSince = 0;
-  if (gesture !== currentCandidate) {
-    currentCandidate = gesture;
-    candidateSince = now;
-  }
-  const progress = Math.min(1, (now - candidateSince) / HOLD_DURATION);
-  $("detectionBubble").hidden = false;
-  $("bubbleGesture").textContent = GESTURE_NAMES[gesture];
-  showConfidence(score);
-  $("holdProgress").style.width = `${Math.round(progress * 100)}%`;
-  $("holdLabel").textContent = progress >= 1 ? "Gesture confirmed" : "Hold steady to confirm";
-  document.querySelectorAll(".gesture-card").forEach((el, idx) => {
-    el.classList.toggle("highlight",Object.keys(DEFAULT_PHRASES)[idx] === gesture);
-  });
-  if (progress >= 1 && gesture !== lastCommitted) {
-    lastCommitted = gesture;
-    commitGesture(gesture, score);
-  }
-}
-
-function commitGesture(gesture, score) {
-  const phrase = mappings[gesture];
-  setPhrase(phrase, `${GESTURE_EMOJI[gesture]}  ${GESTURE_NAMES[gesture]} · ${Math.round(score*100)}% model confidence`);
-  history.unshift({phrase, time:new Date(), gesture});
+function appendSpokenHistory(phraseText) {
+  history.unshift({phrase:phraseText, time:new Date()});
   if (history.length > 7) history.pop();
   renderHistory();
-  if ($("speechToggle").checked) speak(phrase);
-  message(`Recognized ${GESTURE_NAMES[gesture]} at ${Math.round(score*100)}% model confidence. ${$("speechToggle").checked ? "Speaking phrase." : "Voice is muted."}`);
 }
 function renderHistory() {
   const list = $("historyList");
@@ -448,7 +307,7 @@ function renderHistory() {
   if (!history.length) {
     const empty = document.createElement("div");
     empty.className = "history-empty";
-    empty.textContent = "No messages yet. Try a gesture!";
+    empty.textContent = "No spoken phrases yet. Train examples in Sentence Lab.";
     list.append(empty);
     return;
   }
@@ -457,7 +316,7 @@ function renderHistory() {
     row.className = "history-item";
     const phrase = document.createElement("span");
     phrase.className = "history-phrase";
-    phrase.textContent = `${GESTURE_EMOJI[item.gesture]}  ${item.phrase}`;
+    phrase.textContent = item.phrase;
     const time = document.createElement("span");
     time.className = "history-time";
     time.textContent = item.time.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
@@ -503,14 +362,9 @@ function renderLoop(now) {
   let newFaceResult = null;
   try {
     if (now - lastHandDetection >= 95) {
-      newHandResult = gestureRecognizer.recognizeForVideo(video, now);
+      newHandResult = handLandmarker.detectForVideo(video, now);
       lastHandDetection = now;
-      const gestures = newHandResult.gestures || [];
-      const candidates = gestures.map(g => g[0]).filter(Boolean).filter(g => g.categoryName !== "None");
-      const best = candidates.sort((a,b) => b.score-a.score)[0];
       $("frameCount").textContent = `${newHandResult.landmarks?.length || 0} HAND(S) DETECTED`;
-      if (!window.GlossSentenceLab?.isActive()) updateCandidate(best?.categoryName, best?.score || 0, now);
-      else { $("detectionBubble").hidden = true; pipeline("phrasePipeline", false); }
     }
     if (faceLandmarker && now - lastFaceDetection >= 170) {
       newFaceResult = faceLandmarker.detectForVideo(video, now);
@@ -522,7 +376,7 @@ function renderLoop(now) {
       lastPoseResult = poseLandmarker.detectForVideo(video, now);
       lastPoseDetection = now;
     }
-    if (window.GlossSentenceLab?.isActive()) {
+    if (window.GlossSentenceLab) {
       window.GlossSentenceLab.onFrame({
         hands:(newHandResult || lastHandResult)?.landmarks || [],
         handedness:(newHandResult || lastHandResult)?.handedness || [],
@@ -547,6 +401,5 @@ function renderLoop(now) {
 window.addEventListener("pagehide", () => { if (active) stopCamera(); });
 
 window.GlossCameraActive = () => active;
-window.GlossSetSentence = phrase => setPhrase(phrase, "User-confirmed Sentence Lab example (not verified ASL translation)");
-window.GlossSpeakText = text => speak(text);
-window.GlossResetRecognition = () => { currentCandidate=null; lastCommitted=null; lostSince=0; $("detectionBubble").hidden=true; };
+window.GlossSetSentence = phrase => setPhrase(phrase, "User-enrolled signing example (not verified sign-language translation)");
+window.GlossSpeakText = text => { appendSpokenHistory(text); speak(text); };
