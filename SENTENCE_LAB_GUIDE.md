@@ -44,7 +44,7 @@ This branch **does not change GitHub Pages** until merged.
 2. Record at least **three** examples for a phrase. Ideally add two or more distinct phrases and test whether the matcher rejects unfamiliar movements.
 3. Enable **Live Auto-Speak** beside **Start Camera**. Check the status panel directly beneath the camera controls. This is **OFF by default**.
 4. Sign a trained phrase naturally while the camera runs. The application uses a sliding ~3.4-second window and requires **two consecutive sufficiently close sequence matches** before speaking automatically.
-5. After an automatic utterance, **lower both hands** long enough to reset and allow at least **2 seconds** before another automatic utterance. The app will not repeatedly say the same phrase while the hands stay raised.
+5. After an automatic utterance, **lower both hands** long enough to reset and allow at least **1 second** before another automatic utterance. The app will not repeatedly say the same phrase while the hands stay raised.
 6. Disable the checkbox to return to manual recording and confirm-before-speaking. If an auto-spoken phrase is incorrect, add more varied examples, including other phrases, and keep auto-speak off for any important conversation.
 
 **Warning:** Distances are heuristic, not calibrated confidence. Even tight matching can produce mistakes, especially if only one phrase is trained. The live option is intended for supervised demonstrations, **not reliable sign-language translation or communication in emergencies**.
