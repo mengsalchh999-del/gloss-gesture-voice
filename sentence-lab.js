@@ -14,8 +14,29 @@
   const SESSION_MS = 3400, SAMPLE_INTERVAL = 105, UNKNOWN_DISTANCE = 0.32;
   // Live listening deliberately requires tighter similarity than the manual test.
   // Heuristic thresholds, not calibrated translation probabilities.
-  const AUTO_WINDOW_MS = 3400;
-  const AUTO_CHECK_MS = 900;
+  // Response speed only changes the amount of observed signing and matching cadence.
+  // It never loosens the similarity threshold or removes the two-match safeguard.
+  const SPEED_KEY = "gloss_recognition_speed_v1";
+  const SPEED_PROFILES = [
+    {name:"Fast", windowMs:2400, minMs:1750, minFrames:13, checkMs:450,
+      hint:"Fast checks sooner (about 2 seconds before verification). Shorter samples may be less reliable."},
+    {name:"Balanced", windowMs:3400, minMs:2600, minFrames:19, checkMs:900,
+      hint:"Balanced uses the original timing. Recommended for most trained phrases."},
+    {name:"Careful", windowMs:4200, minMs:3350, minFrames:24, checkMs:1050,
+      hint:"Careful observes longer before verifying a match. This may reduce some mistakes, but is slower."}
+  ];
+  let speedIndex = 1;
+  try {
+    const savedSpeed = Number(localStorage.getItem(SPEED_KEY));
+    if (Number.isInteger(savedSpeed) && savedSpeed >= 0 && savedSpeed < SPEED_PROFILES.length) speedIndex = savedSpeed;
+  } catch (_) {}
+  const speedProfile = () => SPEED_PROFILES[speedIndex];
+  function renderSpeed() {
+    const slider = $("labSpeed"), mode = $("labSpeedMode"), hint = $("labSpeedHint");
+    if (slider) slider.value = String(speedIndex);
+    if (mode) mode.textContent = speedProfile().name;
+    if (hint) hint.textContent = speedProfile().hint + " Cooldown remains 1 second.";
+  }
   const AUTO_CONFIRMATIONS = 2;
   const AUTO_MAX_DISTANCE = 0.21;
   const AUTO_COOLDOWN_MS = 1000;
@@ -309,12 +330,15 @@
       return;
     }
     autoFrames.push({time:now, values:f});
-    while (autoFrames.length && now - autoFrames[0].time > AUTO_WINDOW_MS) autoFrames.shift();
-    if (autoFrames.length < 19 || now - autoFrames[0].time < 2600) {
-      autoStatus("Watching your trained signing sequence…", "listening", null, Math.min(1,(now-autoFrames[0].time)/2600));
+    const profile = speedProfile();
+    while (autoFrames.length && now - autoFrames[0].time > profile.windowMs) autoFrames.shift();
+    const observedMs = now-autoFrames[0].time;
+    if (autoFrames.length < profile.minFrames || observedMs < profile.minMs) {
+      autoStatus("Watching your trained signing sequence (" + profile.name.toLowerCase() + " mode)…",
+        "listening", null, Math.min(1,observedMs/profile.minMs));
       return;
     }
-    if (now - autoLastCheck < AUTO_CHECK_MS) return;
+    if (now - autoLastCheck < speedProfile().checkMs) return;
     autoLastCheck = now;
     const sequence = resample(autoFrames.map(x=>x.values));
     if (!sequence) return;
@@ -456,6 +480,21 @@
   }
   function init() {
     load();
+    renderSpeed();
+    $("labSpeed").addEventListener("input", event => {
+      const next = Number(event.target.value);
+      if (!Number.isInteger(next) || next < 0 || next >= SPEED_PROFILES.length) return;
+      if (next === speedIndex) return;
+      speedIndex = next;
+      try { localStorage.setItem(SPEED_KEY, String(speedIndex)); } catch (_) {}
+      resetLive();
+      autoLastCheck = -Infinity;
+      autoPauseUntil = performance.now() + 350;
+      renderSpeed();
+      announce("Recognition speed: " + speedProfile().name +
+        ". This changes timing, not the accuracy threshold. Training examples are unchanged.");
+      updateLiveControls();
+    });
     $("labAdd").addEventListener("click", () => {
       const label=safe($("labSentence").value);
       if (!label) return announce("Type a real sentence before adding it.",true);
