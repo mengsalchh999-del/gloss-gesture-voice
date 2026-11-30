@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="sentence-lab.css" />
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -118,6 +119,56 @@
         </div>
       </section>
 
+
+      <section class="sentence-lab-section" id="sentenceLab" aria-labelledby="sentenceLabTitle">
+        <div class="sentence-lab-intro">
+          <span class="eyebrow small-eyebrow">RESEARCH WORKSPACE / LEVEL 3</span>
+          <h2 id="sentenceLabTitle">Capture signing <em>over time.</em></h2>
+          <p>Experiment with short sequences of hand, face and upper-body movements. Enroll your own labeled sentences and record examples for similarity-based matching. This <strong>is not general ASL translation</strong> or a validated sign-language model.</p>
+        </div>
+        <div class="lab-grid">
+          <div class="lab-panel">
+            <label class="lab-label" for="labMode">Recognition mode</label>
+            <select id="labMode">
+              <option value="builtin">Built-in five-gesture demo</option>
+              <option value="sentence">Sentence Lab — limited trained examples</option>
+            </select>
+            <label class="lab-label" for="labSentence">Add a phrase label (English)</label>
+            <div class="lab-input-row">
+              <input id="labSentence" maxlength="120" placeholder="e.g. Can you help me?" autocomplete="off" />
+              <button id="labAdd" type="button" class="lab-primary">Add phrase</button>
+            </div>
+            <p class="lab-note">Phrase labels are provided by you. They are not generated translations. Collect examples from a person signing the phrase authentically, with permission.</p>
+            <div class="lab-list-head"><strong>My phrase dataset</strong><small id="labCount">0 saved phrases</small></div>
+            <div id="labList" class="lab-list"></div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-list-head"><strong>Test recognition</strong><small>3.4s clip</small></div>
+            <p class="lab-note">Record at least three different examples per phrase. Keep your hands and upper body in frame. Recognition uses an experimental sequence distance threshold—not calibrated confidence or a true language-translation model.</p>
+            <div class="lab-actions">
+              <button id="labTest" type="button" class="lab-primary" disabled>Record test signing</button>
+              <button id="labStop" type="button" class="lab-small-button" disabled>Finish recording</button>
+            </div>
+            <p id="labCaptureState" class="lab-note" role="status">Switch to Sentence Lab to collect</p>
+            <div class="lab-output">
+              <span class="lab-output-label">PREDICTION / HUMAN REVIEW</span>
+              <p id="labResult">No result yet.</p>
+              <div class="lab-actions">
+                <button id="labConfirm" type="button" class="lab-primary" disabled>Confirm &amp; speak</button>
+                <button id="labReject" type="button" class="lab-small-button" disabled>Reject</button>
+              </div>
+            </div>
+            <p id="labStatus" class="lab-status" role="status">Loading Sentence Lab...</p>
+            <div class="lab-actions lab-data-actions">
+              <button id="labDownload" type="button" class="lab-small-button">Export samples (.json)</button>
+              <label class="lab-import-label" for="labImport">Import samples (.json)</label>
+              <input id="labImport" type="file" accept=".json,application/json" hidden />
+            </div>
+            <p class="lab-note">Saved samples are landmark sequences in this browser; no webcam videos are stored. Exporting creates a file that you control. The system cannot tell whether a manually labeled sentence is correct sign language.</p>
+          </div>
+        </div>
+      </section>
+
       <section class="custom-section" aria-labelledby="customTitle">
         <div class="custom-copy"><span class="eyebrow small-eyebrow">PERSONALIZE / EXPERIMENT</span><h2 id="customTitle">Make the words <em>yours.</em></h2><p>Edit what each built-in gesture says. Your mappings are saved in this browser only. This does not train new signs.</p></div>
         <div class="custom-panel"><div id="mappingEditor"></div><button class="secondary-button" id="saveMappings">Save phrase mappings <span>↗</span></button></div>
@@ -125,6 +176,7 @@
     </main>
     <footer class="footer"><span>GLOSS<span class="footer-dot">.</span> / AN EXPERIMENT IN ACCESSIBLE COMMUNICATION</span><span>MADE WITH GOOGLE MEDIAPIPE + WEB SPEECH API</span><span>© 2026 / PROTOTYPE</span></footer>
   </div>
+  <script src="sentence-lab.js" defer></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
