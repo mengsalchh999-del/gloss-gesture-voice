@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261201-wireframe-v1" />
-  <link rel="stylesheet" href="sentence-lab.css?v=20261201-wireframe-v1" />
+  <link rel="stylesheet" href="styles.css?v=20261201-speed-slider-v1" />
+  <link rel="stylesheet" href="sentence-lab.css?v=20261201-speed-slider-v1" />
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -84,6 +84,12 @@
               <div class="live-status-head"><span class="live-status-pill" id="labAutoPhase">AUTO-SPEAK OFF</span><strong class="live-status-clock" id="labAutoCountdown" aria-hidden="true">—</strong></div>
               <div id="labAutoState" class="live-status-message" role="status" aria-live="polite">Record at least three examples, then enable Live Auto-Speak.</div>
               <div class="live-meter"><div id="labAutoProgress" class="live-meter-fill"></div></div>
+              <div class="recognition-speed" aria-label="Recognition speed control">
+                <div class="recognition-speed-heading"><label for="labSpeed">Recognition speed</label><strong id="labSpeedMode">Balanced</strong></div>
+                <input id="labSpeed" type="range" min="0" max="2" step="1" value="1" aria-describedby="labSpeedHint" />
+                <div class="recognition-speed-labels" aria-hidden="true"><span>Fast</span><span>Balanced</span><span>Careful</span></div>
+                <p id="labSpeedHint" class="recognition-speed-hint">Balanced waits for a stable match. Faster responses may make more mistakes.</p>
+              </div>
               <p class="live-status-foot">Sign only your enrolled phrases. GLOSS can make mistakes; this is not unrestricted ASL translation. Lower your hands briefly between spoken phrases.</p>
             </div>
             <article class="insight-card cues-card"><div class="card-topline"><span class="section-number">02</span><span class="card-caption">FACE TRACKING &amp; EXPRESSION CUES</span><span class="card-mini-icon">◌</span></div>
@@ -186,8 +192,8 @@
     </main>
     <footer class="footer"><span>GLOSS<span class="footer-dot">.</span> / AN EXPERIMENT IN ACCESSIBLE COMMUNICATION</span><span>MEDIAPIPE LANDMARKS + LOCAL PHRASE MATCHING + WEB SPEECH</span><span>© 2026 / PROTOTYPE</span></footer>
   </div>
-  <script src="sentence-lab.js?v=20261201-wireframe-v1" defer></script>
-  <script type="module" src="app.js?v=20261201-wireframe-v1"></script>
+  <script src="sentence-lab.js?v=20261201-speed-slider-v1" defer></script>
+  <script type="module" src="app.js?v=20261201-speed-slider-v1"></script>
   <script>
     window.addEventListener("load", () => {
       const status = document.getElementById("labStatus");
