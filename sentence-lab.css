@@ -241,3 +241,50 @@
   .workspace-grid .camera-meta-row{grid-template-columns:1fr}
   .workspace-grid .camera-meta-row > .cues-card .cue-row{grid-template-columns:82px minmax(0,1fr) 32px}
 }
+
+/* Final two-card layout: Auto-Speak and Face Tracking share one horizontal row.
+   The camera is taller so the full signing area remains prominent. */
+.workspace-grid > .camera-meta-row{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:12px;
+  align-items:stretch;
+  width:100%;
+}
+.workspace-grid > .camera-meta-row > .live-status-panel,
+.workspace-grid > .camera-meta-row > .cues-card{
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  margin:0;
+  align-self:stretch;
+  box-sizing:border-box;
+}
+.workspace-grid > .camera-meta-row > .live-status-panel{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:13px 17px;
+}
+.workspace-grid > .camera-meta-row > .cues-card{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:13px 17px;
+}
+.workspace-grid > .camera-meta-row > .cues-card .cue-primary{margin:8px 0}
+.workspace-grid > .camera-meta-row > .cues-card .cue-bars{gap:7px}
+.workspace-grid > .camera-meta-row > .cues-card .cues-disclaimer{margin:9px 0 0}
+.workspace-grid > .camera-column .camera-stage{
+  height:clamp(530px,72vh,820px);
+}
+@media(max-width:850px){
+  .workspace-grid > .camera-column .camera-stage{height:clamp(410px,58vh,630px)}
+}
+@media(max-width:650px){
+  .workspace-grid > .camera-meta-row{
+    grid-template-columns:1fr !important;
+  }
+  .workspace-grid > .camera-column .camera-stage{height:clamp(320px,48vh,480px)}
+}
