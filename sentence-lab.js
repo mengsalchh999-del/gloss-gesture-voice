@@ -21,7 +21,7 @@
   const AUTO_COOLDOWN_MS = 2000;
   const AUTO_HANDS_DOWN_MS = 600;
   const examples = [];
-  let enabled = false;
+  let enabled = true; // Sentence Lab is the only recognition mode.
   let capture = null;
   let pending = null;
   let lastSampleAt = -Infinity;
@@ -33,6 +33,8 @@
   let autoLastCheck = -Infinity;
   let autoLastSpoken = -Infinity;
   let autoHandsMissingSince = 0;
+  let autoSawHandsDown = false;
+  let livePhase = 'off';
   let autoLastStatus = "";
   let autoPauseUntil = 0;
   const byId = id => examples.find(x => x.id === id);
@@ -68,11 +70,27 @@
     catch (_) { announce("Storage full or blocked. Export your examples before closing this tab.", true); return false; }
   }
 
-  function autoStatus(text) {
-    if (autoLastStatus === text) return;
-    autoLastStatus = text;
+  const PHASE_LABELS = {
+    off:"AUTO-SPEAK OFF", setup:"TRAINING REQUIRED", camera:"CAMERA OFF",
+    ready:"READY TO SIGN", listening:"LISTENING", verifying:"VERIFYING",
+    speaking:"SPEAKING", cooldown:"COOLDOWN", training:"RECORDING"
+  };
+  function autoStatus(text, phase = livePhase, remaining = null, progress = 0) {
+    livePhase = phase;
+    const panel = $("liveStatusPanel");
+    if (panel) panel.dataset.phase = phase;
+    const badge = $("liveCameraBadge");
+    if (badge) badge.dataset.phase = phase;
+    const title = PHASE_LABELS[phase] || PHASE_LABELS.off;
+    const phaseEl = $("labAutoPhase"), cameraEl = $("liveCameraBadgeText");
+    if (phaseEl) phaseEl.textContent = title;
+    if (cameraEl) cameraEl.textContent = title;
     const element = $("labAutoState");
-    if (element) element.textContent = text;
+    if (element && element.textContent !== text) element.textContent = text;
+    const countdown = $("labAutoCountdown");
+    if (countdown) countdown.textContent = remaining === null ? "—" : (remaining/1000).toFixed(1) + "s";
+    const bar = $("labAutoProgress");
+    if (bar) bar.style.width = (Math.max(0,Math.min(1,progress))*100).toFixed(1) + "%";
   }
   function resetLive({canRearm = true} = {}) {
     autoFrames = [];
@@ -80,17 +98,18 @@
     autoVotes = 0;
     autoLastCheck = -Infinity;
     autoHandsMissingSince = 0;
+    autoSawHandsDown = false;
     if (canRearm) autoArmed = true;
   }
   function updateLiveControls() {
     const ready = examples.filter(x => x.samples.length >= 3).length;
     const checkbox = $("labAutoSpeak");
-    checkbox.disabled = !enabled || ready < 1;
+    checkbox.disabled = ready < 1;
     if (checkbox.disabled) autoSpeak = false;
     checkbox.checked = autoSpeak;
-    if (!enabled) autoStatus("Switch to Sentence Lab to use live listening.");
-    else if (!ready) autoStatus("Record at least 3 examples of one phrase first.");
-    else if (!autoSpeak) autoStatus("Live listening is OFF. Enable it to speak matching trained phrases automatically.");
+    if (!ready) autoStatus("Record at least 3 examples of a phrase in Sentence Lab below.", "setup");
+    else if (!autoSpeak) autoStatus("Live listening is off. Enable Auto-Speak to start watching trained signing sequences.", "off");
+    else if (!window.GlossCameraActive?.()) autoStatus("Start the camera to begin live recognition.", "camera");
   }
   function showResult(text, accepted = false) {
     $("labResult").textContent = text;
@@ -131,7 +150,6 @@
     }
     $("labTest").disabled = !enabled || !!capture || !examples.some(x => x.samples.length >= 3);
     $("labStop").disabled = !capture;
-    $("labMode").value = enabled ? "sentence" : "builtin";
     updateLiveControls();
   }
   function coordinate(point, cx, cy, scale) {
@@ -225,31 +243,43 @@
     return result;
   }
   function listenFrame(f, now) {
-    if (!autoSpeak || capture || !enabled) return;
+    if (!autoSpeak || capture) return;
     if (!f) {
       if (!autoHandsMissingSince) autoHandsMissingSince = now;
       autoFrames = [];
       autoCandidate = null;
       autoVotes = 0;
-      // After a phrase is spoken, require hands to leave the frame long enough
-      // AND the speech cooldown to expire before the next phrase can trigger.
-      if (!autoArmed && now - autoHandsMissingSince >= AUTO_HANDS_DOWN_MS &&
-          now - autoLastSpoken >= AUTO_COOLDOWN_MS) {
-        autoArmed = true;
-        autoStatus("Ready again. Sign the next phrase in front of your camera.");
-      }
+      if (!autoArmed && now - autoHandsMissingSince >= AUTO_HANDS_DOWN_MS) autoSawHandsDown = true;
+      if (!autoArmed) {
+        const remaining = Math.max(0,AUTO_COOLDOWN_MS - (now-autoLastSpoken));
+        if (autoSawHandsDown && remaining === 0) {
+          autoArmed = true; autoHandsMissingSince = 0;
+          autoStatus("Ready for your next enrolled phrase.", "ready", null, 0);
+        } else {
+          autoStatus(autoSawHandsDown ? "Hands lowered. Waiting for cooldown." : "Lower both hands briefly to reset.", "cooldown", remaining, 1-remaining/AUTO_COOLDOWN_MS);
+        }
+      } else autoStatus("Ready. Raise your hands and begin a trained signing phrase.", "ready", null, 0);
       return;
     }
     autoHandsMissingSince = 0;
     if (!autoArmed) {
-      autoStatus("Cooldown: lower both hands briefly; recognition will re-arm after 2 seconds.");
+      const remaining = Math.max(0,AUTO_COOLDOWN_MS - (now-autoLastSpoken));
+      if (autoSawHandsDown && remaining === 0) {
+        autoArmed = true;
+        autoStatus("Ready for your next enrolled phrase.", "ready", null, 0);
+      } else {
+        autoStatus(autoSawHandsDown ? "Cooldown complete soon; wait before signing again." : "Lower both hands briefly to reset after speaking.", "cooldown", remaining, 1-remaining/AUTO_COOLDOWN_MS);
+        return;
+      }
+    }
+    if (now < autoPauseUntil) {
+      autoStatus("Ready. Begin your trained phrase.", "ready", null, 0);
       return;
     }
-    if (now < autoPauseUntil) return;
     autoFrames.push({time:now, values:f});
     while (autoFrames.length && now - autoFrames[0].time > AUTO_WINDOW_MS) autoFrames.shift();
     if (autoFrames.length < 19 || now - autoFrames[0].time < 2600) {
-      autoStatus("Listening for a trained sequence… Keep hands and face visible.");
+      autoStatus("Watching your trained signing sequence…", "listening", null, Math.min(1,(now-autoFrames[0].time)/2600));
       return;
     }
     if (now - autoLastCheck < AUTO_CHECK_MS) return;
@@ -258,30 +288,27 @@
     if (!sequence) return;
     const result = autoClassify(sequence);
     if (!result) {
-      autoCandidate = null;
-      autoVotes = 0;
-      autoStatus("No sufficiently close trained match yet. Continue signing or try a different angle.");
+      autoCandidate = null; autoVotes = 0;
+      autoStatus("No close trained match yet. Try your enrolled phrase again.", "listening", null, 1);
       return;
     }
     if (autoCandidate === result.label) autoVotes++;
     else { autoCandidate = result.label; autoVotes = 1; }
     if (autoVotes < AUTO_CONFIRMATIONS) {
-      autoStatus("Possible match: “" + result.label + "”. Checking stability before speaking…");
+      autoStatus("Possible match: “" + result.label + "”. Verifying before speaking…", "verifying", null, autoVotes/AUTO_CONFIRMATIONS);
       return;
     }
-    autoArmed = false;
+    autoArmed = false; autoSawHandsDown = false;
     autoLastSpoken = now;
-    autoFrames = [];
-    autoCandidate = null;
-    autoVotes = 0;
+    autoFrames = []; autoCandidate = null; autoVotes = 0;
     pending = null;
     showResult("Auto-spoken trained example: “" + result.label +
       "” (sequence distance " + result.distance.toFixed(3) +
       "). Not verified sign-language translation.", true);
     window.GlossSetSentence?.(result.label);
     window.GlossSpeakText?.(result.label);
-    autoStatus("Spoken: “" + result.label + "”. Lower hands briefly and wait 2 seconds before the next phrase.");
-    announce("Live auto-speak matched a labeled example. This is experimental recognition, not general ASL.");
+    autoStatus("Spoke: “" + result.label + "”. Lower your hands, then sign again after cooldown.", "speaking", AUTO_COOLDOWN_MS, 0);
+    announce("Automatic match spoken. Use only for experimental trained phrases.");
   }
   function stopCapture(cancelled = false) {
     if (!capture) return;
@@ -290,6 +317,7 @@
     capture = null;
     autoPauseUntil = performance.now() + 1200;
     resetLive();
+    autoStatus("Recording finished. Return your hands to the camera to continue listening.", autoSpeak ? "ready" : "off");
     if (cancelled) {
       announce("Recording canceled. No example saved.");
       redraw(); return;
@@ -322,7 +350,6 @@
     redraw();
   }
   function start(type, id = null) {
-    if (!enabled) return announce("Switch recognition mode to Sentence Lab first.", true);
     if (!window.GlossCameraActive?.()) return announce("Start the camera before recording.", true);
     if (capture) return;
     const item = type === "train" ? byId(id) : null;
@@ -334,6 +361,7 @@
     capture = {type, id, frames:[], start:performance.now(), timer:setTimeout(() => stopCapture(), SESSION_MS)};
     lastSampleAt = -Infinity;
     $("labStop").disabled = false;
+    autoStatus("Recording signing sequence for 3.4 seconds. Speak is paused during recording.", "training");
     announce("Recording " + (item ? "training example for “" + item.label + "”" : "test signing") +
       " for about 3.4 seconds. Sign naturally with your face and both hands visible.");
     redraw();
@@ -342,7 +370,7 @@
     if (capture) stopCapture(true);
     // Keep the user's explicit choice, but clear recognition state when camera stops.
     resetLive();
-    if (autoSpeak) autoStatus("Camera is stopped. Start the camera to resume live listening.");
+    updateLiveControls();
   }
   function onFrame(data, timestamp) {
     if (!enabled || timestamp-lastSampleAt < SAMPLE_INTERVAL) return;
@@ -385,18 +413,6 @@
   }
   function init() {
     load();
-    $("labMode").addEventListener("change", () => {
-      if (capture) stopCapture(true);
-      enabled = $("labMode").value === "sentence";
-      autoSpeak = false;
-      resetLive();
-      pending=null; showResult("No result yet.");
-      $("labCaptureState").textContent = enabled ? "Ready to collect sentence sequences" : "Switch to Sentence Lab to collect";
-      window.GlossResetRecognition?.();
-      redraw();
-      announce(enabled ? "Sentence Lab active. Original five-gesture demo is paused." :
-        "Built-in five-gesture demo active. Sentence Lab paused.");
-    });
     $("labAdd").addEventListener("click", () => {
       const label=safe($("labSentence").value);
       if (!label) return announce("Type a real sentence before adding it.",true);
@@ -415,11 +431,11 @@
       updateLiveControls();
       if (autoSpeak) {
         autoStatus(window.GlossCameraActive?.()
-          ? "Live listening ON. Sign a recorded phrase; GLOSS will speak only after repeated stable matches."
-          : "Live listening ON, but camera is off. Start the camera above.");
+          ? "Ready. Sign one of your enrolled phrases."
+          : "Auto-Speak enabled. Start the camera above.", window.GlossCameraActive?.() ? "ready" : "camera");
         announce("Experimental auto-speak enabled by user. Spoken matches may still be incorrect.");
       } else {
-        autoStatus("Live listening OFF. Manual recording and confirmation still work.");
+        autoStatus("Live listening OFF. Manual recording and confirmation still work.", "off");
         announce("Auto-speak disabled.");
       }
     });
@@ -443,7 +459,7 @@
       event.target.value="";
     });
     redraw(); showResult("No result yet.");
-    autoStatus("Live listening is OFF. Enable it to speak matching trained phrases automatically.");
+    updateLiveControls();
     announce("Sentence Lab is experimental. It learns a limited collection of recorded signing examples, not general ASL grammar.");
   }
   window.GlossSentenceLab = {onFrame, cameraStopped, isActive:()=>enabled, isBusy:()=>!!capture, init};
