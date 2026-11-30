@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="sentence-lab.css" />
+  <link rel="stylesheet" href="styles.css?v=20261130-sentence-ui-fix2" />
+  <link rel="stylesheet" href="sentence-lab.css?v=20261130-sentence-ui-fix2" />
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -160,7 +160,18 @@
     </main>
     <footer class="footer"><span>GLOSS<span class="footer-dot">.</span> / AN EXPERIMENT IN ACCESSIBLE COMMUNICATION</span><span>MEDIAPIPE LANDMARKS + LOCAL PHRASE MATCHING + WEB SPEECH</span><span>© 2026 / PROTOTYPE</span></footer>
   </div>
-  <script src="sentence-lab.js" defer></script>
-  <script type="module" src="app.js"></script>
+  <script src="sentence-lab.js?v=20261130-sentence-ui-fix2" defer></script>
+  <script type="module" src="app.js?v=20261130-sentence-ui-fix2"></script>
+  <script>
+    window.addEventListener("load", () => {
+      const status = document.getElementById("labStatus");
+      window.setTimeout(() => {
+        if (status && status.textContent.trim() === "Loading Sentence Lab...") {
+          status.textContent = "Sentence Lab did not initialize. Reload once with Command + Shift + R. If it persists, open Developer Tools → Console and share the red error.";
+          status.classList.add("error");
+        }
+      }, 2200);
+    });
+  </script>
 </body>
 </html>
