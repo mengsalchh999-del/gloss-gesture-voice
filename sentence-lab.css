@@ -36,3 +36,12 @@
 .lab-panel button:focus-visible,.lab-panel input:focus-visible,.lab-panel select:focus-visible,.lab-import-label:focus-visible{outline:2px solid #a6ffcb;outline-offset:2px}
 @media(max-width:930px){.lab-grid{grid-template-columns:1fr}.lab-row{align-items:flex-start}}
 @media(max-width:550px){.sentence-lab-section{margin-top:38px;padding:18px}.lab-panel{padding:15px}.lab-input-row{flex-direction:column}.lab-row{flex-direction:column}.lab-row-actions{width:100%}}
+
+/* Optional live listening controls; manual confirmation is the default. */
+.lab-auto-panel{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #48745d;background:linear-gradient(130deg,#1b3026,#14201e);border-radius:10px}
+.lab-auto-label{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.lab-auto-label input{appearance:auto;accent-color:#a6ffcb;flex-shrink:0;width:19px;height:19px;margin-top:3px}
+.lab-auto-label span{display:flex;flex-direction:column;gap:6px}
+.lab-auto-label strong{color:#d9ffea;font-size:13px}
+.lab-auto-label small{font-size:11px;color:#a6c9b6;line-height:1.5}
+.lab-auto-panel #labAutoState{font-weight:700;color:#b8f3d2}
