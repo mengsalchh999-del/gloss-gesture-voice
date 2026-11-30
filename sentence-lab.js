@@ -18,7 +18,7 @@
   const AUTO_CHECK_MS = 900;
   const AUTO_CONFIRMATIONS = 2;
   const AUTO_MAX_DISTANCE = 0.21;
-  const AUTO_COOLDOWN_MS = 2000;
+  const AUTO_COOLDOWN_MS = 1000;
   const AUTO_HANDS_DOWN_MS = 600;
   const examples = [];
   let sharedExamples = [];
