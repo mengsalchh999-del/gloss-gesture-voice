@@ -85,6 +85,15 @@
               <div class="live-meter"><div id="labAutoProgress" class="live-meter-fill"></div></div>
               <p class="live-status-foot">Sign only your enrolled phrases. GLOSS can make mistakes; this is not unrestricted ASL translation. Lower your hands briefly between spoken phrases.</p>
             </div>
+            <article class="insight-card cues-card"><div class="card-topline"><span class="section-number">02</span><span class="card-caption">FACE TRACKING &amp; EXPRESSION CUES</span><span class="card-mini-icon">◌</span></div>
+              <div class="cue-primary"><span class="cue-orb" id="cueOrb">✳</span><div><span class="cue-title" id="cueTitle">No face detected</span><span class="cue-secondary" id="cueSubtitle">Optional visual signals</span></div></div>
+              <div class="cue-bars">
+                <div class="cue-row"><span>SMILE</span><div class="meter"><i id="smileMeter"></i></div><span id="smileValue">—</span></div>
+                <div class="cue-row"><span>BROW RAISE</span><div class="meter"><i id="browMeter"></i></div><span id="browValue">—</span></div>
+                <div class="cue-row"><span>MOUTH OPEN</span><div class="meter"><i id="mouthMeter"></i></div><span id="mouthValue">—</span></div>
+              </div>
+              <p class="cues-disclaimer">Facial movements are not a reliable measure of someone's emotions.</p>
+            </article>
             <div class="alert" id="alert" role="status" aria-live="polite">Ready when you are. Camera access is only requested when you press Start.</div>
           </div>
           <aside class="insight-column" aria-label="Recognition results">
@@ -114,15 +123,6 @@
               <div class="card-topline"><span class="section-number">01</span><span class="card-caption">SIGNED MESSAGE</span><span class="card-mini-icon">↗</span></div>
               <div class="speech-content"><span class="speech-overline">CURRENT MESSAGE</span><div class="quote-mark">“</div><p id="spokenPhrase" class="spoken-phrase">Waiting for a signed phrase<span class="punctuation">.</span></p><span id="spokenSub" class="spoken-sub">A matched, trained phrase will appear here.</span></div>
               <div class="speech-footer"><button id="speakAgain" class="replay-button" disabled aria-label="Replay phrase"><span>◖))</span> Speak again</button><span id="speechState">VOICE READY</span></div>
-            </article>
-            <article class="insight-card cues-card"><div class="card-topline"><span class="section-number">02</span><span class="card-caption">FACIAL EXPRESSION CUES</span><span class="card-mini-icon">◌</span></div>
-              <div class="cue-primary"><span class="cue-orb" id="cueOrb">✳</span><div><span class="cue-title" id="cueTitle">No face detected</span><span class="cue-secondary" id="cueSubtitle">Optional visual signals</span></div></div>
-              <div class="cue-bars">
-                <div class="cue-row"><span>SMILE</span><div class="meter"><i id="smileMeter"></i></div><span id="smileValue">—</span></div>
-                <div class="cue-row"><span>BROW RAISE</span><div class="meter"><i id="browMeter"></i></div><span id="browValue">—</span></div>
-                <div class="cue-row"><span>MOUTH OPEN</span><div class="meter"><i id="mouthMeter"></i></div><span id="mouthValue">—</span></div>
-              </div>
-              <p class="cues-disclaimer">Facial movements are not a reliable measure of someone's emotions.</p>
             </article>
             <article class="insight-card history-card"><div class="card-topline"><span class="section-number">03</span><span class="card-caption">RECENT MESSAGES</span><button class="text-action" id="clearHistory" aria-label="Clear message history">CLEAR</button></div>
               <div class="history-list" id="historyList" aria-live="polite"><div class="history-empty">No recognized phrases yet. Train a phrase in Sentence Lab.</div></div>
