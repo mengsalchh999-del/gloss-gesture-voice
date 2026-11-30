@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261201-shared1" />
-  <link rel="stylesheet" href="sentence-lab.css?v=20261201-shared1" />
+  <link rel="stylesheet" href="styles.css?v=20261201-training-v1" />
+  <link rel="stylesheet" href="sentence-lab.css?v=20261201-training-v1" />
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -64,6 +64,9 @@
                 <p>Start your camera to capture and test your enrolled signing phrases.</p>
                 <button class="primary-button idle-button" id="idleStart"><span class="button-icon">◉</span> Start camera <span class="button-arrow">↗</span></button>
               </div>
+              <div class="training-record-overlay" id="trainingRecordOverlay" hidden aria-hidden="true">
+                <span class="record-blink">●</span> RECORDING SIGNING EXAMPLE <span id="trainingOverlaySeconds">3.4s</span>
+              </div>
               <div class="live-camera-badge" id="liveCameraBadge" data-phase="off" aria-hidden="true"><span class="live-badge-dot"></span><span id="liveCameraBadgeText">AUTO-SPEAK OFF</span></div>
               <div class="frame-footer"><span>MEDIAPIPE / VISION TASKS</span><span id="frameCount">NO HAND DETECTED</span></div>
             </div>
@@ -85,6 +88,28 @@
             <div class="alert" id="alert" role="status" aria-live="polite">Ready when you are. Camera access is only requested when you press Start.</div>
           </div>
           <aside class="insight-column" aria-label="Recognition results">
+            <article class="insight-card training-card" id="trainingStudio" aria-labelledby="trainingTitle">
+              <div class="card-topline"><span class="section-number">TRAIN</span><span class="card-caption" id="trainingTitle">YOUR SIGNING PHRASES</span><span class="card-mini-icon">⌖</span></div>
+              <div class="training-card-inner">
+            <label class="lab-label" for="labSentence">Add a phrase label (English)</label>
+            <div class="lab-input-row">
+              <input id="labSentence" maxlength="120" placeholder="e.g. Can you help me?" autocomplete="off" />
+              <button id="labAdd" type="button" class="lab-primary">Add phrase</button>
+            </div>
+            <p class="lab-note">Keep your hands visible in the camera while recording each example. Labels are provided by you—not generated sign-language translations.</p>
+            <div class="training-tracking-panel" id="trainingTrackingPanel" data-state="off">
+              <span class="tracking-light" aria-hidden="true"></span>
+              <div id="labTrackingState" role="status">Camera off · Start camera to track hands</div>
+            </div>
+            <div class="training-capture-panel" id="trainingCapturePanel" data-recording="false">
+              <strong id="labCaptureState">Ready to record your example</strong>
+              <div class="training-meter" aria-hidden="true"><div id="labCaptureProgress"></div></div>
+            </div>
+            <div class="lab-list-head"><strong>My phrase dataset</strong><small id="labCount">0 saved phrases</small></div>
+            <div id="labList" class="lab-list"></div>
+            <p id="labStatus" class="lab-status" role="status">Loading Sentence Lab...</p>
+              </div>
+            </article>
             <article class="insight-card speech-card">
               <div class="card-topline"><span class="section-number">01</span><span class="card-caption">SIGNED MESSAGE</span><span class="card-mini-icon">↗</span></div>
               <div class="speech-content"><span class="speech-overline">CURRENT MESSAGE</span><div class="quote-mark">“</div><p id="spokenPhrase" class="spoken-phrase">Waiting for a signed phrase<span class="punctuation">.</span></p><span id="spokenSub" class="spoken-sub">A matched, trained phrase will appear here.</span></div>
@@ -118,15 +143,7 @@
           <h2 id="sentenceLabTitle">Capture signing <em>over time.</em></h2>
           <p>Experiment with short sequences of hand, face and upper-body movements. Enroll your own labeled sentences and record examples for similarity-based matching. This <strong>is not general ASL translation</strong> or a validated sign-language model.</p>
         </div>
-        <div class="lab-grid">
-          <div class="lab-panel">
-            <label class="lab-label" for="labSentence">Add a phrase label (English)</label>
-            <div class="lab-input-row">
-              <input id="labSentence" maxlength="120" placeholder="e.g. Can you help me?" autocomplete="off" />
-              <button id="labAdd" type="button" class="lab-primary">Add phrase</button>
-            </div>
-            <p class="lab-note">Phrase labels are provided by you. They are not generated translations. Collect examples from a person signing the phrase authentically, with permission.</p>
-            <div class="shared-library-panel" aria-label="Public signing example library">
+        <div class="shared-library-panel shared-library-below" aria-label="Public signing example library">
               <div class="lab-list-head"><strong>Shared example library</strong><span class="lab-note">Read-only · opt out</span></div>
               <label class="shared-library-switch" for="sharedLibraryToggle">
                 <input id="sharedLibraryToggle" type="checkbox" disabled />
@@ -135,19 +152,17 @@
               <p id="sharedLibraryState" class="lab-note" role="status" aria-live="polite">Loading public examples…</p>
               <div id="sharedLibraryList" class="shared-library-list"></div>
               <p class="lab-note">Shared examples are curated and published by the project maintainer, not uploaded automatically. Other users may sign differently. These are not verified translations.</p>
-            </div>
-            <div class="lab-list-head"><strong>My phrase dataset</strong><small id="labCount">0 saved phrases</small></div>
-            <div id="labList" class="lab-list"></div>
-          </div>
-          <div class="lab-panel">
+
+        </div>
+        <div class="lab-grid lab-test-grid">
+          <div class="lab-panel lab-test-panel">
             <div class="lab-list-head"><strong>Test recognition</strong><small>3.4s clip</small></div>
             <p class="lab-note">Record at least three different examples per phrase. Keep your hands and upper body in frame. Recognition uses an experimental sequence distance threshold—not calibrated confidence or a true language-translation model.</p>
             <div class="lab-actions">
               <button id="labTest" type="button" class="lab-primary" disabled>Record test signing</button>
               <button id="labStop" type="button" class="lab-small-button" disabled>Finish recording</button>
             </div>
-            <p class="lab-note">Live Auto-Speak and its cooldown are controlled beside the camera at the top. Use the controls above to record or manually test signed examples.</p>
-            <p id="labCaptureState" class="lab-note" role="status">Start your camera to collect sentence examples</p>
+            <p class="lab-note">Training has moved beside the camera. Test matching here, or enable Live Auto-Speak beside Start Camera.</p>
             <div class="lab-output">
               <span class="lab-output-label">PREDICTION / HUMAN REVIEW</span>
               <p id="labResult">No result yet.</p>
@@ -156,7 +171,6 @@
                 <button id="labReject" type="button" class="lab-small-button" disabled>Reject</button>
               </div>
             </div>
-            <p id="labStatus" class="lab-status" role="status">Loading Sentence Lab...</p>
             <div class="lab-actions lab-data-actions">
               <button id="labDownload" type="button" class="lab-small-button">Export samples (.json)</button>
               <label class="lab-import-label" for="labImport">Import samples (.json)</label>
@@ -170,8 +184,8 @@
     </main>
     <footer class="footer"><span>GLOSS<span class="footer-dot">.</span> / AN EXPERIMENT IN ACCESSIBLE COMMUNICATION</span><span>MEDIAPIPE LANDMARKS + LOCAL PHRASE MATCHING + WEB SPEECH</span><span>© 2026 / PROTOTYPE</span></footer>
   </div>
-  <script src="sentence-lab.js?v=20261201-shared1" defer></script>
-  <script type="module" src="app.js?v=20261201-shared1"></script>
+  <script src="sentence-lab.js?v=20261201-training-v1" defer></script>
+  <script type="module" src="app.js?v=20261201-training-v1"></script>
   <script>
     window.addEventListener("load", () => {
       const status = document.getElementById("labStatus");
