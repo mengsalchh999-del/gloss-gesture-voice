@@ -9,7 +9,7 @@ An experimental webcam-based signing-to-speech website built with Google MediaPi
 - Records short movement sequences as landmarks, not webcam video.
 - Matches test signing to your own recorded examples and lets you **Confirm & speak**.
 - Offers an optional **Live Auto-Speak** toggle **beside Start Camera**, disabled until you've saved at least three training examples for one phrase.
-- Shows visible **Ready to sign, Listening, Verifying, Speaking, and Cooldown** states beside the camera, including a two-second cooldown countdown.
+- Shows visible **Ready to sign, Listening, Verifying, Speaking, and Cooldown** states beside the camera, including a one-second cooldown countdown.
 - Requires you to lower hands between spoken phrases to limit repetition.
 - Keeps a browser-local dataset and supports JSON import/export. Data is **not shared automatically** with other visitors.
 - Browser text-to-speech output with no paid voice API.
@@ -25,7 +25,7 @@ An experimental webcam-based signing-to-speech website built with Google MediaPi
 2. Open `http://localhost:8000` (or your HTTPS website URL). Start the camera and permit access.
 3. Scroll to **Sentence Lab**, add a phrase label, and use **Record example** three or more times while signing that phrase. Avoid training on random gestures while labeling them authentic ASL.
 4. Test with **Record test signing**. Confirm a correct phrase to speak.
-5. To try hands-free speech, enable **Live Auto-Speak** beside Start Camera. Watch the camera-side status panel. The system tries to speak a trained phrase only after repeated close matches, then requires a short hands-down reset and a **minimum 2-second cooldown**.
+5. To try hands-free speech, enable **Live Auto-Speak** beside Start Camera. Watch the camera-side status panel. The system tries to speak a trained phrase only after repeated close matches, then requires a short hands-down reset and a **minimum 1-second cooldown**.
 6. Export samples before clearing browser site data, changing browser, or moving from localhost to GitHub Pages.
 
 ## Important limitations
