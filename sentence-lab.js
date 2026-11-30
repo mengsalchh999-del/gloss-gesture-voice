@@ -23,6 +23,38 @@
   const examples = [];
   let enabled = true; // Sentence Lab is the only recognition mode.
   let capture = null;
+  let lastTrackingLabel = "";
+  function trackingFeedback(hands, faceDetected, bodyDetected) {
+    const panel = $("trainingTrackingPanel");
+    const indicator = $("labTrackingState");
+    if (!panel || !indicator) return;
+    const cameraOn = Boolean(window.GlossCameraActive?.());
+    const count = Array.isArray(hands) ? hands.length : 0;
+    const state = !cameraOn ? "off" : count === 0 ? "searching" : "tracking";
+    const label = !cameraOn
+      ? "Camera off · Start camera to track hands"
+      : count === 0
+      ? "Camera on · No hands in frame yet"
+      : count + " hand" + (count === 1 ? "" : "s") + " tracked" +
+        (faceDetected ? " · Face tracked" : "") +
+        (bodyDetected ? " · Body tracked" : "") +
+        (capture ? " · Recording" : "");
+    panel.dataset.state = state;
+    if (label !== lastTrackingLabel) {
+      indicator.textContent = label;
+      lastTrackingLabel = label;
+    }
+  }
+  function captureVisual(progress, remaining, recording) {
+    const panel = $("trainingCapturePanel");
+    if (panel) panel.dataset.recording = String(recording);
+    const meter = $("labCaptureProgress");
+    if (meter) meter.style.width = (Math.min(1,Math.max(0,progress))*100).toFixed(1)+"%";
+    const overlay = $("trainingRecordOverlay");
+    if (overlay) overlay.hidden = !recording;
+    const timer = $("trainingOverlaySeconds");
+    if (timer) timer.textContent = (Math.max(0,remaining)/1000).toFixed(1)+"s";
+  }
   let pending = null;
   let lastSampleAt = -Infinity;
   let autoSpeak = false;                // Must be explicitly enabled by the user.
@@ -315,6 +347,8 @@
     const job = capture;
     clearTimeout(job.timer);
     capture = null;
+    captureVisual(0,0,false);
+    $("labCaptureState").textContent = cancelled ? "Recording cancelled" : "Recording finished";
     autoPauseUntil = performance.now() + 1200;
     resetLive();
     autoStatus("Recording finished. Return your hands to the camera to continue listening.", autoSpeak ? "ready" : "off");
@@ -359,6 +393,8 @@
     // Suppress live listening while recording examples or doing a manual test.
     resetLive();
     capture = {type, id, frames:[], start:performance.now(), timer:setTimeout(() => stopCapture(), SESSION_MS)};
+    captureVisual(0,SESSION_MS,true);
+    $("labCaptureState").textContent = "Recording " + (item ? "“" + item.label + "”" : "test signing") + " · 0 tracking frames";
     lastSampleAt = -Infinity;
     $("labStop").disabled = false;
     autoStatus("Recording signing sequence for 3.4 seconds. Speak is paused during recording.", "training");
@@ -370,16 +406,23 @@
     if (capture) stopCapture(true);
     // Keep the user's explicit choice, but clear recognition state when camera stops.
     resetLive();
+    captureVisual(0,0,false);
+    trackingFeedback([], false, false);
     updateLiveControls();
   }
   function onFrame(data, timestamp) {
+    trackingFeedback(data.hands, Boolean(data.face?.faceLandmarks?.length), Boolean(data.pose?.landmarks?.length));
     if (!enabled || timestamp-lastSampleAt < SAMPLE_INTERVAL) return;
     lastSampleAt = timestamp;
     const f = featureFrame(data);
     if (capture) {
       if (f) capture.frames.push(f);
+      const elapsed = Math.max(0,timestamp-capture.start);
+      const remaining = Math.max(0,SESSION_MS-elapsed);
+      captureVisual(elapsed/SESSION_MS, remaining, true);
       $("labCaptureState").textContent = "Recording: " + capture.frames.length + " tracked frames · " +
-        Math.max(0, Math.ceil((SESSION_MS - (timestamp - capture.start))/1000)) + "s left";
+        (remaining/1000).toFixed(1) + "s left" +
+        (f ? " · Hands visible" : " · Show your hands");
     } else {
       listenFrame(f, timestamp);
     }
