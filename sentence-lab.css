@@ -71,3 +71,13 @@
 .live-status-panel[data-phase=cooldown] .live-meter-fill{background:#ffd29f}
 .live-status-foot{font-size:10px;line-height:1.7;color:#99bbab;margin:0}
 @media(max-width:580px){.camera-stage .live-camera-badge{right:18px;bottom:52px}.live-control-toggle{padding:7px}.live-status-panel{padding:12px}.live-control-copy small{display:none}}
+
+/* Shared public library, read-only until the maintainer publishes examples */
+.shared-library-panel{display:flex;flex-direction:column;gap:12px;border:1px solid #3f6352;border-radius:10px;background:#152820;padding:16px}
+.shared-library-switch{display:flex;align-items:center;gap:10px;color:#ddf9e9;font-size:12px;line-height:1.6}
+.shared-library-switch input{width:18px;height:18px;accent-color:#9ff5c6;flex-shrink:0}
+.shared-library-list{display:flex;flex-direction:column;gap:8px;max-height:180px;overflow:auto}
+.shared-library-phrase{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1e332b;border:1px solid #395447;border-radius:7px;padding:10px 12px}
+.shared-library-phrase strong{font-size:12px;overflow-wrap:anywhere}
+.shared-library-phrase small{font-size:10px;color:#a8c6b3}
+@media(max-width:560px){.shared-library-phrase{flex-direction:column;align-items:flex-start}}
