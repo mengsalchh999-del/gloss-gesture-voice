@@ -45,3 +45,29 @@
 .lab-auto-label strong{color:#d9ffea;font-size:13px}
 .lab-auto-label small{font-size:11px;color:#a6c9b6;line-height:1.5}
 .lab-auto-panel #labAutoState{font-weight:700;color:#b8f3d2}
+
+/* Camera-side live signing indicator */
+.camera-stage .live-camera-badge{position:absolute;right:26px;bottom:63px;z-index:8;display:flex;align-items:center;gap:9px;border:1px solid #5f756b;border-radius:7px;padding:10px 12px;background:rgba(7,15,17,.85);color:#d5f6e7;font:800 10px 'DM Sans',sans-serif;letter-spacing:1.1px;backdrop-filter:blur(9px);pointer-events:none}
+.live-badge-dot{display:block;width:7px;height:7px;border-radius:50%;background:#8c9298;flex-shrink:0}
+.live-camera-badge[data-phase=ready] .live-badge-dot,.live-camera-badge[data-phase=listening] .live-badge-dot{background:#a6ffcb;box-shadow:0 0 10px #a6ffcb}
+.live-camera-badge[data-phase=verifying] .live-badge-dot,.live-camera-badge[data-phase=speaking] .live-badge-dot{background:#a6e3ff;box-shadow:0 0 10px #a6e3ff}
+.live-camera-badge[data-phase=cooldown] .live-badge-dot{background:#ffcb98;box-shadow:0 0 10px #ffcb98}
+.live-control-toggle{display:flex;align-items:center;gap:9px;cursor:pointer;padding:8px 12px;background:#18302a;border:1px solid #5f937b;border-radius:9px}
+.live-control-toggle input{width:19px;height:19px;accent-color:#a6ffcb;margin:0;flex-shrink:0;cursor:pointer}
+.live-control-toggle input:disabled{cursor:not-allowed}
+.live-control-copy{display:flex;flex-direction:column;gap:3px}
+.live-control-copy strong{color:#e0ffe9;font-size:11px}
+.live-control-copy small{color:#a2cbb5;font-size:9px;line-height:1.4}
+.live-status-panel{border:1px solid #456556;background:#172820;border-radius:10px;margin:12px 0 0;padding:15px 17px;display:flex;flex-direction:column;gap:9px}
+.live-status-panel[data-phase=cooldown]{border-color:#997452;background:#30251e}
+.live-status-panel[data-phase=verifying],.live-status-panel[data-phase=speaking]{border-color:#668aaa;background:#192733}
+.live-status-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.live-status-pill{font-size:10px;letter-spacing:1.6px;color:#b8f9d6;font-weight:800}
+.live-status-panel[data-phase=cooldown] .live-status-pill{color:#ffe0b2}
+.live-status-clock{font-variant-numeric:tabular-nums;font:600 21px 'Space Grotesk',sans-serif;color:#e9fff1}
+.live-status-message{color:#effcf1;font-size:14px;line-height:1.5;font-weight:600;min-height:22px}
+.live-meter{width:100%;height:5px;background:#34483e;border-radius:50px;overflow:hidden}
+.live-meter-fill{width:0%;height:100%;border-radius:50px;background:#a6ffcb;transition:width .1s ease}
+.live-status-panel[data-phase=cooldown] .live-meter-fill{background:#ffd29f}
+.live-status-foot{font-size:10px;line-height:1.7;color:#99bbab;margin:0}
+@media(max-width:580px){.camera-stage .live-camera-badge{right:18px;bottom:52px}.live-control-toggle{padding:7px}.live-status-panel{padding:12px}.live-control-copy small{display:none}}
