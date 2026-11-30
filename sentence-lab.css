@@ -298,3 +298,144 @@
   }
   .workspace-grid > .camera-column .camera-stage{height:clamp(320px,48vh,480px)}
 }
+
+/* Sketch-based studio: large camera left, message and training right.
+   Auto-Speak and facial tracking share a row beneath the left camera. */
+.workspace-grid{
+  display:grid !important;
+  grid-template-columns:minmax(0,1.95fr) minmax(310px,.9fr) !important;
+  grid-template-areas:
+    "camera sidebar"
+    "history history";
+  gap:12px !important;
+  align-items:start;
+}
+.workspace-grid > .camera-column{
+  grid-area:camera;
+  grid-column:auto !important;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+}
+.workspace-grid > .insight-column{
+  grid-area:sidebar;
+  grid-column:auto !important;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  grid-template-rows:180px minmax(530px,auto);
+  gap:12px;
+  min-width:0;
+  min-height:0;
+  align-items:stretch;
+}
+.workspace-grid > .history-card{
+  grid-area:history;
+  grid-column:1 / -1;
+  min-height:0 !important;
+}
+.workspace-grid .camera-column .camera-stage{
+  height:clamp(430px,57vh,650px) !important;
+  width:100%;
+  min-width:0;
+}
+.workspace-grid .camera-column .camera-stage video,
+.workspace-grid .camera-column .camera-stage canvas{
+  object-fit:contain;
+}
+.workspace-grid .camera-column > .camera-controls{
+  margin-top:0;
+}
+.workspace-grid .camera-column > .camera-meta-row{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  gap:12px;
+  align-items:stretch;
+  width:100%;
+  min-width:0;
+}
+.workspace-grid .camera-column > .camera-meta-row > .live-status-panel,
+.workspace-grid .camera-column > .camera-meta-row > .cues-card{
+  box-sizing:border-box;
+  margin:0;
+  min-width:0;
+  min-height:195px;
+  height:100%;
+  align-self:stretch;
+  padding:14px;
+}
+.workspace-grid .camera-column > .camera-meta-row > .live-status-panel{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.workspace-grid .camera-column > .camera-meta-row > .cues-card{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.workspace-grid .camera-column > .camera-meta-row > .cues-card .cue-primary{margin:10px 0}
+.workspace-grid .camera-column > .camera-meta-row > .cues-card .cue-bars{gap:9px}
+.workspace-grid .camera-column > .camera-meta-row > .cues-card .cue-row{
+  grid-template-columns:72px minmax(0,1fr) 31px;gap:6px;
+}
+.workspace-grid .camera-column > .camera-meta-row > .cues-card .cues-disclaimer{
+  margin:10px 0 0;
+}
+.workspace-grid .camera-column > #alert{
+  margin:0;min-height:0;
+}
+.workspace-grid > .insight-column > .speech-card{
+  grid-column:1 !important;
+  min-height:0 !important;
+  height:100%;
+  padding:15px;
+}
+.workspace-grid > .insight-column > .speech-card .speech-content{
+  min-height:0;padding:4px 0;
+}
+.workspace-grid > .insight-column > .speech-card .quote-mark{font-size:29px;margin:2px 0 5px}
+.workspace-grid > .insight-column > .speech-card .spoken-phrase{font-size:clamp(20px,2vw,27px)}
+.workspace-grid > .insight-column > .training-card{
+  grid-column:1 !important;
+  min-height:0 !important;
+  height:100%;
+  overflow:hidden;
+}
+.workspace-grid > .insight-column > .training-card .training-card-inner{
+  min-height:0;
+}
+.workspace-grid > .insight-column > .training-card .lab-list{
+  max-height:350px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.workspace-grid > .insight-column > .training-card .lab-input-row{
+  flex-wrap:wrap;
+}
+.workspace-grid > .insight-column > .training-card .lab-input-row button{
+  width:100%;
+}
+@media(max-width:1050px){
+  .workspace-grid{
+    grid-template-columns:minmax(0,1.4fr) minmax(285px,1fr) !important;
+  }
+  .workspace-grid .camera-column .camera-stage{height:clamp(360px,48vh,530px) !important}
+}
+@media(max-width:850px){
+  .workspace-grid{
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-areas:"camera" "sidebar" "history";
+  }
+  .workspace-grid .camera-column .camera-stage{height:clamp(340px,50vh,560px) !important}
+  .workspace-grid > .insight-column{grid-template-rows:auto auto}
+  .workspace-grid > .insight-column > .training-card{height:auto}
+}
+@media(max-width:520px){
+  .workspace-grid .camera-column > .camera-meta-row{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .workspace-grid .camera-column .camera-stage{height:clamp(290px,43vh,450px) !important}
+  .workspace-grid .camera-column > .camera-meta-row > .live-status-panel,
+  .workspace-grid .camera-column > .camera-meta-row > .cues-card{min-height:0}
+}
