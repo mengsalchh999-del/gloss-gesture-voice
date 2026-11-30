@@ -3,11 +3,13 @@
 let FilesetResolver;
 let GestureRecognizer;
 let FaceLandmarker;
+let PoseLandmarker;
 
 const VERSION = "0.10.34";
 const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}/wasm`;
 const GESTURE_MODEL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
 const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const POSE_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 const HOLD_DURATION = 850;
 const MIN_CONFIDENCE = 0.65;
 const NO_GESTURE_RESET_MS = 650;
@@ -49,6 +51,9 @@ const ctx = canvas.getContext("2d");
 let stream = null;
 let gestureRecognizer = null;
 let faceLandmarker = null;
+let poseLandmarker = null;
+let lastPoseResult = null;
+let lastPoseDetection = -Infinity;
 let active = false;
 let starting = false;
 let frameId = 0;
@@ -174,7 +179,7 @@ async function initializeModels() {
   setModelStatus("LOADING HAND MODEL...");
   // Lazy load so the interface stays usable if the user is offline.
   const mediapipe = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}/vision_bundle.mjs`);
-  ({ FilesetResolver, GestureRecognizer, FaceLandmarker } = mediapipe);
+  ({ FilesetResolver, GestureRecognizer, FaceLandmarker, PoseLandmarker } = mediapipe);
   const vision = await FilesetResolver.forVisionTasks(WASM_URL);
   // CPU mode works broadly, including Macs without a supported WebGL configuration.
   gestureRecognizer = await GestureRecognizer.createFromOptions(vision, {
@@ -199,6 +204,19 @@ async function initializeModels() {
     console.warn("Face analysis is unavailable; hand detection will continue:", error);
     setModelStatus("HAND MODEL READY");
     message("Hand tracking is available. Facial cues could not be loaded.");
+  }
+  setModelStatus("LOADING POSE MODEL...");
+  try {
+    poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+      baseOptions: {modelAssetPath: POSE_MODEL, delegate: "CPU"},
+      runningMode: "VIDEO",
+      numPoses: 1
+    });
+    setModelStatus("HAND + FACE + POSE READY");
+  } catch (error) {
+    console.warn("Pose model unavailable, continuing without body pose:", error);
+    setModelStatus(faceLandmarker ? "HAND + FACE READY" : "HAND MODEL READY");
+    message("Body pose detection unavailable. You can still record hand sequences.");
   }
 }
 
@@ -227,6 +245,8 @@ async function startCamera() {
     lastVideoTime = -1;
     lastHandResult = null;
     lastFaceResult = null;
+    lastPoseResult = null;
+    lastPoseDetection = -Infinity;
     currentCandidate = null;
     lastCommitted = null;
     lostSince = 0;
@@ -263,6 +283,8 @@ function stopCamera() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   lastHandResult = null;
   lastFaceResult = null;
+  lastPoseResult = null;
+  window.GlossSentenceLab?.cameraStopped();
   currentCandidate = null;
   lastCommitted = null;
   lostSince = 0;
@@ -487,12 +509,26 @@ function renderLoop(now) {
       const candidates = gestures.map(g => g[0]).filter(Boolean).filter(g => g.categoryName !== "None");
       const best = candidates.sort((a,b) => b.score-a.score)[0];
       $("frameCount").textContent = `${newHandResult.landmarks?.length || 0} HAND(S) DETECTED`;
-      updateCandidate(best?.categoryName, best?.score || 0, now);
+      if (!window.GlossSentenceLab?.isActive()) updateCandidate(best?.categoryName, best?.score || 0, now);
+      else { $("detectionBubble").hidden = true; pipeline("phrasePipeline", false); }
     }
     if (faceLandmarker && now - lastFaceDetection >= 170) {
       newFaceResult = faceLandmarker.detectForVideo(video, now);
       lastFaceDetection = now;
       updateFace(newFaceResult);
+    }
+
+    if (poseLandmarker && now - lastPoseDetection >= 185) {
+      lastPoseResult = poseLandmarker.detectForVideo(video, now);
+      lastPoseDetection = now;
+    }
+    if (window.GlossSentenceLab?.isActive()) {
+      window.GlossSentenceLab.onFrame({
+        hands:(newHandResult || lastHandResult)?.landmarks || [],
+        handedness:(newHandResult || lastHandResult)?.handedness || [],
+        face:newFaceResult || lastFaceResult,
+        pose:lastPoseResult
+      }, now);
     }
     // Keep last geometry between inference frames for stable drawing.
     if (newHandResult) lastHandResult = newHandResult;
@@ -509,3 +545,8 @@ function renderLoop(now) {
   }
 }
 window.addEventListener("pagehide", () => { if (active) stopCamera(); });
+
+window.GlossCameraActive = () => active;
+window.GlossSetSentence = phrase => setPhrase(phrase, "User-confirmed Sentence Lab example (not verified ASL translation)");
+window.GlossSpeakText = text => speak(text);
+window.GlossResetRecognition = () => { currentCandidate=null; lastCommitted=null; lostSince=0; $("detectionBubble").hidden=true; };
