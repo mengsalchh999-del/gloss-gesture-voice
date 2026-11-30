@@ -2,6 +2,12 @@
 
 **Important:** This is a research/prototyping step toward sentence-level sign-language recognition, **NOT a general ASL or Khmer Sign Language translator**. It cannot automatically understand unrestricted signed conversation. It compares short, user-labeled signing sequences with examples that the user has recorded.
 
+## Current interface — sentence-focused
+
+The original five-gesture playground and its custom word mappings have been removed from this **development branch**. The app now starts directly in **Sentence Lab** and uses MediaPipe **Hand Landmarker** (plus face/pose models) to collect and match your enrolled signed sequences. This is **not** an unrestricted ASL translation model.
+
+The **Live Auto-Speak** checkbox is beside the **Start Camera** button, not at the bottom of Sentence Lab. The new camera-side status panel displays **Training required**, **Camera off**, **Ready to sign**, **Listening**, **Verifying**, **Speaking**, and **Cooldown**, plus a visible countdown and progress bar. Live Auto-Speak is OFF by default, and becomes available after at least three saved examples of a phrase.
+
 ## What's new
 
 - Adds optional Google MediaPipe **Pose Landmarker** alongside existing hand and face tracking. Pose model load is nonfatal; the app still works with hands if pose cannot load.
@@ -10,7 +16,7 @@
 - Matches a test clip against enrolled examples using normalized coordinates + dynamic time warping (DTW). Unknown/ambiguous matches are deliberately rejected. Distances are **not probabilities**.
 - Requires **user confirmation before speech**. Incorrect guesses should be rejected.
 - Saves landmark arrays in browser localStorage. Can export/import JSON. Does **not** record actual camera video.
-- Keeps original five-gesture mode available and separate.
+- Removes the old five-gesture mode and mapping editor; Sentence Lab is the only recognition mode.
 
 ## How to preview this development branch
 
@@ -24,8 +30,8 @@ This branch **does not change GitHub Pages** until merged.
    ```
 
 3. Visit http://localhost:8000 and click **Start camera**. Allow webcam access and wait for models to load.
-4. Scroll to **Capture signing over time**.
-5. Change **Recognition mode** to **Sentence Lab**.
+4. Scroll to **Capture signing over time**. Sentence Lab is the only mode.
+5. Add an English phrase label and record at least three examples.
 6. Enter an English phrase label (for example, "Can you help me?") and click **Add phrase**.
 7. Click **Record example** under that label. Perform an appropriate *authentic* sign-language phrase for the full capture period, with upper body and both hands in view.
 8. Repeat with **at least three varied examples**. Add another distinct phrase and train it too for meaningful comparisons.
@@ -36,7 +42,7 @@ This branch **does not change GitHub Pages** until merged.
 
 1. Start the camera and enter **Sentence Lab** mode.
 2. Record at least **three** examples for a phrase. Ideally add two or more distinct phrases and test whether the matcher rejects unfamiliar movements.
-3. Enable **Live auto-speak (experimental)** in the Test Recognition panel. This is **OFF by default**.
+3. Enable **Live Auto-Speak** beside **Start Camera**. Check the status panel directly beneath the camera controls. This is **OFF by default**.
 4. Sign a trained phrase naturally while the camera runs. The application uses a sliding ~3.4-second window and requires **two consecutive sufficiently close sequence matches** before speaking automatically.
 5. After an automatic utterance, **lower both hands** long enough to reset and allow at least **2 seconds** before another automatic utterance. The app will not repeatedly say the same phrase while the hands stay raised.
 6. Disable the checkbox to return to manual recording and confirm-before-speaking. If an auto-spoken phrase is incorrect, add more varied examples, including other phrases, and keep auto-speak off for any important conversation.
