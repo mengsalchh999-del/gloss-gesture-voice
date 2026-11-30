@@ -27,8 +27,11 @@
   ];
   let speedIndex = 1;
   try {
-    const savedSpeed = Number(localStorage.getItem(SPEED_KEY));
-    if (Number.isInteger(savedSpeed) && savedSpeed >= 0 && savedSpeed < SPEED_PROFILES.length) speedIndex = savedSpeed;
+    const storedSpeed = localStorage.getItem(SPEED_KEY);
+    if (storedSpeed !== null) {
+      const savedSpeed = Number(storedSpeed);
+      if (Number.isInteger(savedSpeed) && savedSpeed >= 0 && savedSpeed < SPEED_PROFILES.length) speedIndex = savedSpeed;
+    }
   } catch (_) {}
   const speedProfile = () => SPEED_PROFILES[speedIndex];
   function renderSpeed() {
