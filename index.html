@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261130-sentence-ui-fix2" />
-  <link rel="stylesheet" href="sentence-lab.css?v=20261130-sentence-ui-fix2" />
+  <link rel="stylesheet" href="styles.css?v=20261201-shared1" />
+  <link rel="stylesheet" href="sentence-lab.css?v=20261201-shared1" />
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -126,6 +126,16 @@
               <button id="labAdd" type="button" class="lab-primary">Add phrase</button>
             </div>
             <p class="lab-note">Phrase labels are provided by you. They are not generated translations. Collect examples from a person signing the phrase authentically, with permission.</p>
+            <div class="shared-library-panel" aria-label="Public signing example library">
+              <div class="lab-list-head"><strong>Shared example library</strong><span class="lab-note">Read-only · opt out</span></div>
+              <label class="shared-library-switch" for="sharedLibraryToggle">
+                <input id="sharedLibraryToggle" type="checkbox" disabled />
+                <span>Use published example phrases when recognizing signs</span>
+              </label>
+              <p id="sharedLibraryState" class="lab-note" role="status" aria-live="polite">Loading public examples…</p>
+              <div id="sharedLibraryList" class="shared-library-list"></div>
+              <p class="lab-note">Shared examples are curated and published by the project maintainer, not uploaded automatically. Other users may sign differently. These are not verified translations.</p>
+            </div>
             <div class="lab-list-head"><strong>My phrase dataset</strong><small id="labCount">0 saved phrases</small></div>
             <div id="labList" class="lab-list"></div>
           </div>
@@ -160,8 +170,8 @@
     </main>
     <footer class="footer"><span>GLOSS<span class="footer-dot">.</span> / AN EXPERIMENT IN ACCESSIBLE COMMUNICATION</span><span>MEDIAPIPE LANDMARKS + LOCAL PHRASE MATCHING + WEB SPEECH</span><span>© 2026 / PROTOTYPE</span></footer>
   </div>
-  <script src="sentence-lab.js?v=20261130-sentence-ui-fix2" defer></script>
-  <script type="module" src="app.js?v=20261130-sentence-ui-fix2"></script>
+  <script src="sentence-lab.js?v=20261201-shared1" defer></script>
+  <script type="module" src="app.js?v=20261201-shared1"></script>
   <script>
     window.addEventListener("load", () => {
       const status = document.getElementById("labStatus");
