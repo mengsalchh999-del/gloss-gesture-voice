@@ -71,3 +71,36 @@
 .live-status-panel[data-phase=cooldown] .live-meter-fill{background:#ffd29f}
 .live-status-foot{font-size:10px;line-height:1.7;color:#99bbab;margin:0}
 @media(max-width:580px){.camera-stage .live-camera-badge{right:18px;bottom:52px}.live-control-toggle{padding:7px}.live-status-panel{padding:12px}.live-control-copy small{display:none}}
+
+/* Training studio lives beside the camera: see landmark tracking and record examples without scrolling. */
+.training-card{overflow:hidden;min-height:0}
+.training-card-inner{display:flex;flex-direction:column;gap:12px;padding:16px 17px 18px}
+.training-card .lab-label,.training-card .lab-list-head strong{font-weight:700;color:#dff9ec}
+.training-card .lab-input-row{display:flex;align-items:stretch;gap:8px;min-width:0}
+.training-card .lab-input-row input{width:100%;min-width:0;flex:1;padding:11px 12px;border-radius:8px;border:1px solid #547468;background:#14201e;color:#f1fff6;font:inherit;font-size:13px}
+.training-card .lab-input-row input::placeholder{color:#9db3a9}
+.training-card .lab-input-row button{flex-shrink:0}
+.training-card .lab-list{max-height:260px;overflow-y:auto}
+.training-card .lab-row{flex-wrap:wrap}
+.training-card .lab-row-actions{flex-wrap:wrap}
+.training-card .lab-status{font-size:11px}
+.training-tracking-panel{display:flex;align-items:center;gap:10px;background:#172722;border:1px solid #5b7566;border-radius:9px;padding:10px 12px;font-size:12px;color:#e2fce8;min-height:43px}
+.training-tracking-panel .tracking-light{width:9px;height:9px;border-radius:100%;background:#889b95;flex-shrink:0}
+.training-tracking-panel[data-state="tracking"] .tracking-light{background:#9dffbd;box-shadow:0 0 0 4px rgba(146,255,185,.14)}
+.training-tracking-panel[data-state="searching"] .tracking-light{background:#ffc885}
+.training-capture-panel{padding:11px 12px;border:1px solid #435a50;border-radius:8px;background:#111f1c;display:flex;flex-direction:column;gap:9px}
+.training-capture-panel strong{font-size:11px;color:#c4e9d3;line-height:1.5;overflow-wrap:anywhere}
+.training-capture-panel[data-recording="true"]{border-color:#d49b85;background:#2b2221}
+.training-capture-panel[data-recording="true"] strong{color:#ffd8bd}
+.training-meter{height:5px;border-radius:99px;background:#384c43;overflow:hidden}
+#labCaptureProgress{width:0%;height:100%;background:#a6ffd0;transition:width .09s linear;border-radius:99px}
+.training-capture-panel[data-recording="true"] #labCaptureProgress{background:#ffb18a}
+.training-record-overlay{position:absolute;top:62px;left:20px;z-index:12;border:1px solid rgba(255,170,138,.7);background:rgba(30,13,12,.87);color:#ffd9c6;font:700 11px 'DM Sans',sans-serif;padding:10px 13px;border-radius:9px;letter-spacing:.6px;pointer-events:none}
+.training-record-overlay[hidden]{display:none!important}
+.record-blink{color:#ff8066;font-size:14px;vertical-align:middle;animation:train-blink 1.1s ease-in-out infinite}
+@keyframes train-blink{50%{opacity:.2}}
+.lab-test-grid{display:block}
+.lab-test-grid>.lab-test-panel{max-width:none;width:100%}
+.shared-library-below{margin-bottom:18px}
+@media(max-width:1150px){.training-card .lab-input-row{flex-wrap:wrap}.training-card .lab-input-row button{width:100%}}
+@media(max-width:700px){.training-card-inner{padding:15px}.training-record-overlay{top:55px;left:12px;font-size:9px}}
