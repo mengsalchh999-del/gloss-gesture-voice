@@ -114,3 +114,22 @@
 .shared-library-below{margin-bottom:18px}
 @media(max-width:1150px){.training-card .lab-input-row{flex-wrap:wrap}.training-card .lab-input-row button{width:100%}}
 @media(max-width:700px){.training-card-inner{padding:15px}.training-record-overlay{top:55px;left:12px;font-size:9px}}
+
+/* Facial tracking is displayed immediately below live auto-speak, in the camera column. */
+.camera-column > .cues-card{margin-top:12px;padding:17px;min-height:0;gap:0;overflow:visible}
+.camera-column > .cues-card .cue-primary{margin:14px 0 16px}
+.camera-column > .cues-card .cue-bars{gap:12px}
+.camera-column > .cues-card .cue-row{grid-template-columns:100px minmax(0,1fr) 39px}
+.camera-column > .cues-card .cues-disclaimer{margin:14px 0 0}
+.insight-column{display:flex;flex-direction:column;gap:12px;min-height:0}
+.insight-column > .insight-card{flex:0 0 auto}
+.insight-column > .speech-card{min-height:245px}
+.insight-column > .history-card{min-height:145px}
+@media(max-width:850px){
+  .insight-column{display:flex;flex-direction:column;gap:12px}
+  .camera-column > .cues-card{min-height:0}
+}
+@media(max-width:580px){
+  .camera-column > .cues-card{padding:15px}
+  .camera-column > .cues-card .cue-row{grid-template-columns:82px minmax(0,1fr) 32px}
+}
