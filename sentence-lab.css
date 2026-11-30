@@ -123,3 +123,48 @@
   .camera-column > .cues-card{padding:15px}
   .camera-column > .cues-card .cue-row{grid-template-columns:82px minmax(0,1fr) 32px}
 }
+
+/* Compact live studio: keep signed message above the accessible training controls. */
+.workspace-grid{align-items:start}
+.workspace-grid .camera-stage{height:clamp(300px,38vh,420px)}
+.workspace-grid .insight-column{gap:8px}
+.workspace-grid .speech-card{min-height:0!important;padding:12px 15px}
+.workspace-grid .speech-content{min-height:0;justify-content:center;padding:7px 0}
+.workspace-grid .speech-content .quote-mark{font-size:36px;line-height:.7;margin:4px 0 5px}
+.workspace-grid .spoken-phrase{font-size:clamp(21px,2.4vw,31px);line-height:1.1;margin:0 0 6px}
+.workspace-grid .speech-overline{font-size:8px}
+.workspace-grid .spoken-sub{font-size:9px}
+.workspace-grid .speech-footer{padding-top:7px}
+.workspace-grid .training-card{min-height:0;overflow:visible}
+.workspace-grid .training-card .card-topline{padding:0}
+.workspace-grid .training-card-inner{gap:8px;padding:10px 0 0}
+.workspace-grid .training-card .lab-note{font-size:10px;line-height:1.4;margin:0}
+.workspace-grid .training-card .lab-input-row input{padding:8px 10px;font-size:12px}
+.workspace-grid .training-card .lab-input-row button{padding:8px 10px;font-size:11px}
+.workspace-grid .training-tracking-panel{padding:7px 9px;min-height:30px;font-size:11px}
+.workspace-grid .training-capture-panel{padding:7px 9px;gap:6px}
+.workspace-grid .training-card .lab-list-head{margin:1px 0 0}
+.workspace-grid .training-card .lab-list{max-height:190px;overflow:auto;overscroll-behavior:contain}
+.workspace-grid .training-card .lab-row{padding:8px;gap:7px}
+.workspace-grid .training-card .lab-row-info{min-width:0}
+.workspace-grid .training-card .lab-row-actions{gap:6px}
+.workspace-grid .training-card .lab-row-actions button{padding:7px 9px;min-height:30px;font-size:10px}
+.workspace-grid .training-card .lab-status{margin:0;line-height:1.4}
+.workspace-grid .history-card{min-height:120px}
+.workspace-grid .camera-column > .cues-card{padding:12px 15px}
+.workspace-grid .camera-column > .cues-card .cue-primary{margin:8px 0 9px}
+.workspace-grid .camera-column > .cues-card .cue-bars{gap:8px}
+.workspace-grid .camera-column > .cues-card .cues-disclaimer{margin:9px 0 0}
+.workspace-grid .live-status-panel{padding:11px 14px;gap:7px}
+.workspace-grid .live-status-foot{line-height:1.35}
+.workspace-grid .camera-controls{margin-top:8px}
+@media(max-width:850px){
+  .workspace-grid .camera-stage{height:clamp(290px,45vh,410px)}
+  .workspace-grid .training-card .lab-list{max-height:220px}
+}
+@media(max-width:580px){
+  .workspace-grid .speech-card{padding:12px}
+  .workspace-grid .training-card .lab-input-row{flex-wrap:nowrap}
+  .workspace-grid .training-card .lab-input-row button{width:auto}
+  .workspace-grid .training-card .lab-list{max-height:195px}
+}
