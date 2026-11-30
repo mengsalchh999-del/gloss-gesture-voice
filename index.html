@@ -149,6 +149,14 @@
               <button id="labTest" type="button" class="lab-primary" disabled>Record test signing</button>
               <button id="labStop" type="button" class="lab-small-button" disabled>Finish recording</button>
             </div>
+            <div class="lab-auto-panel">
+              <label class="lab-auto-label" for="labAutoSpeak">
+                <input id="labAutoSpeak" type="checkbox" disabled />
+                <span><strong>Live auto-speak (experimental)</strong><small>Listen continuously and speak a tightly matched trained phrase without clicking Confirm. OFF by default.</small></span>
+              </label>
+              <p class="lab-note" id="labAutoState" role="status" aria-live="polite">Record at least 3 examples first.</p>
+              <p class="lab-note">Safety: requires repeated stable matches, a 10-second cooldown and hands lowered between utterances. It may still speak incorrectly. This recognizes your own enrolled examples, not unrestricted ASL.</p>
+            </div>
             <p id="labCaptureState" class="lab-note" role="status">Switch to Sentence Lab to collect</p>
             <div class="lab-output">
               <span class="lab-output-label">PREDICTION / HUMAN REVIEW</span>
