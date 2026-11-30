@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261201-2col-widecam-v2" />
-  <link rel="stylesheet" href="sentence-lab.css?v=20261201-2col-widecam-v2" />
+  <link rel="stylesheet" href="styles.css?v=20261201-wireframe-v1" />
+  <link rel="stylesheet" href="sentence-lab.css?v=20261201-wireframe-v1" />
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -79,8 +79,7 @@
                   <span class="live-control-copy"><strong>Live Auto-Speak</strong><small>Voice on match · experimental</small></span>
                 </label></div>
             </div>
-          </div>
-          <div class="camera-meta-row" aria-label="Live auto-speak and facial expression tracking" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;">
+          <div class="camera-meta-row" aria-label="Live auto-speak and facial expression tracking" >
             <div class="live-status-panel" id="liveStatusPanel" data-phase="off">
               <div class="live-status-head"><span class="live-status-pill" id="labAutoPhase">AUTO-SPEAK OFF</span><strong class="live-status-clock" id="labAutoCountdown" aria-hidden="true">—</strong></div>
               <div id="labAutoState" class="live-status-message" role="status" aria-live="polite">Record at least three examples, then enable Live Auto-Speak.</div>
@@ -98,6 +97,7 @@
             </article>
           </div>
           <div class="alert" id="alert" role="status" aria-live="polite">Ready when you are. Camera access is only requested when you press Start.</div>
+          </div>
           <aside class="insight-column" aria-label="Recognition results">
             <article class="insight-card speech-card" aria-label="Recognized signed message">
               <div class="card-topline"><span class="section-number">01</span><span class="card-caption">SIGNED MESSAGE</span><span class="card-mini-icon">↗</span></div>
@@ -126,10 +126,10 @@
             <p id="labStatus" class="lab-status" role="status">Loading Sentence Lab...</p>
               </div>
             </article>
+          </aside>
             <article class="insight-card history-card"><div class="card-topline"><span class="section-number">03</span><span class="card-caption">RECENT MESSAGES</span><button class="text-action" id="clearHistory" aria-label="Clear message history">CLEAR</button></div>
               <div class="history-list" id="historyList" aria-live="polite"><div class="history-empty">No recognized phrases yet. Train a phrase in Sentence Lab.</div></div>
             </article>
-          </aside>
         </div>
         <div class="pipeline" aria-label="Processing stages">
           <div class="pipeline-item" id="handPipeline"><span class="pipeline-icon">✋</span><span class="pipeline-info"><strong>Hand tracking</strong><small>21 points per hand</small></span><span class="pipeline-light"></span></div>
@@ -186,8 +186,8 @@
     </main>
     <footer class="footer"><span>GLOSS<span class="footer-dot">.</span> / AN EXPERIMENT IN ACCESSIBLE COMMUNICATION</span><span>MEDIAPIPE LANDMARKS + LOCAL PHRASE MATCHING + WEB SPEECH</span><span>© 2026 / PROTOTYPE</span></footer>
   </div>
-  <script src="sentence-lab.js?v=20261201-2col-widecam-v2" defer></script>
-  <script type="module" src="app.js?v=20261201-2col-widecam-v2"></script>
+  <script src="sentence-lab.js?v=20261201-wireframe-v1" defer></script>
+  <script type="module" src="app.js?v=20261201-wireframe-v1"></script>
   <script>
     window.addEventListener("load", () => {
       const status = document.getElementById("labStatus");
