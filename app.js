@@ -155,7 +155,7 @@ async function startCamera() {
     lastPoseResult = null;
     lastPoseDetection = -Infinity;
     updateCameraUI(true);
-    message("Camera live. Enroll phrases in Sentence Lab below, then enable Live Auto-Speak beside this camera.");
+    message("Camera live. Add a phrase and record examples in the training card beside this camera.");
     frameId = requestAnimationFrame(renderLoop);
   } catch (error) {
     console.error(error);
