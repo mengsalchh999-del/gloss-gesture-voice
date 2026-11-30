@@ -439,3 +439,30 @@
   .workspace-grid .camera-column > .camera-meta-row > .live-status-panel,
   .workspace-grid .camera-column > .camera-meta-row > .cues-card{min-height:0}
 }
+
+/* Recognition timing control (Fast / Balanced / Careful) */
+.recognition-speed{
+  display:flex;flex-direction:column;gap:7px;
+  padding:10px 0 5px;margin:3px 0 1px;
+  border-top:1px solid rgba(181,255,216,.18);
+}
+.recognition-speed-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.recognition-speed-heading label{
+  font:700 11px "DM Sans",sans-serif;color:#c9f4dc;letter-spacing:.3px;
+}
+.recognition-speed-heading strong{
+  font:700 11px "DM Sans",sans-serif;color:#a5ffd1;
+}
+.recognition-speed input[type=range]{
+  width:100%;height:24px;margin:0;padding:0;
+  accent-color:#a5ffd1;cursor:pointer;
+}
+.recognition-speed-labels{
+  display:flex;justify-content:space-between;gap:9px;
+  color:#aec1b7;font-size:10px;line-height:1.3;
+}
+.recognition-speed-hint{
+  font-size:10px;line-height:1.45;color:#a5bfb0;margin:3px 0 0;
+}
