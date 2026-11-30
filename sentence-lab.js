@@ -21,6 +21,10 @@
   const AUTO_COOLDOWN_MS = 2000;
   const AUTO_HANDS_DOWN_MS = 600;
   const examples = [];
+  let sharedExamples = [];
+  let sharedEnabled = true; // Public, pre-reviewed library is available by default, never auto-uploads.
+  let sharedStatus = "Loading the public library…";
+  const SHARED_FILE = "shared-signing-library.json";
   let enabled = true; // Sentence Lab is the only recognition mode.
   let capture = null;
   let pending = null;
@@ -65,6 +69,65 @@
       }
     } catch (_) {}
   }
+  // The published JSON file is read-only. Private local samples are never sent to GitHub.
+  function recognizedClasses() {
+    const combined = sharedEnabled ? [...examples, ...sharedExamples] : [...examples];
+    const groups = new Map();
+    for (const item of combined) {
+      if (item.samples.length < 3) continue;
+      const key = item.label.toLocaleLowerCase("en").trim();
+      if (!groups.has(key)) groups.set(key, {label:item.label, samples:[]});
+      groups.get(key).samples.push(...item.samples);
+    }
+    return [...groups.values()];
+  }
+  function renderShared() {
+    const count = sharedExamples.filter(x=>x.samples.length>=3).length;
+    const toggle = $("sharedLibraryToggle");
+    if (toggle) {
+      toggle.disabled = count === 0;
+      if (count===0) sharedEnabled=false;
+      else if (count>0 && !toggle.dataset.userSelected) sharedEnabled=true;
+      toggle.checked = sharedEnabled;
+    }
+    const state = $("sharedLibraryState");
+    if (state) state.textContent = sharedStatus;
+    const list = $("sharedLibraryList");
+    if (list) {
+      list.replaceChildren();
+      for (const item of sharedExamples) {
+        if(item.samples.length<3) continue;
+        const row=document.createElement("div");
+        row.className="shared-library-phrase";
+        const name=document.createElement("strong");name.textContent=item.label;
+        const countEl=document.createElement("small");countEl.textContent=item.samples.length+" shared training examples";
+        row.append(name,countEl);list.append(row);
+      }
+    }
+  }
+  async function loadSharedLibrary() {
+    try {
+      const response = await fetch(SHARED_FILE, {cache:"no-store"});
+      if (!response.ok) throw new Error("Public library unavailable (HTTP "+response.status+")");
+      const text=await response.text();
+      if(text.length>6_000_000) throw new Error("Public library is too large.");
+      const data=JSON.parse(text);
+      if(data?.format!=="gloss-sentence-lab-v1" || data.featureSize!==SIZE ||
+         data.frames!==FRAMES || !Array.isArray(data.phrases) || data.phrases.length>MAX_PHRASES)
+         throw new Error("Incompatible public library format.");
+      const imported=data.phrases.map(sanitize);
+      if(imported.some(x=>!x) || new Set(imported.map(x=>x.id)).size!==imported.length)
+         throw new Error("Public library contains invalid or duplicate entries.");
+      sharedExamples=imported.filter(x=>x.samples.length>=3);
+      sharedStatus=sharedExamples.length
+       ? sharedExamples.length+" public phrase(s) available. These are unverified example matches, not an ASL translator."
+       : "No public phrase examples published yet. The owner can publish approved exported examples.";
+    } catch (err) {
+      sharedExamples=[];
+      sharedStatus="Could not load the public library: "+err.message;
+    }
+    renderShared(); redraw();
+  }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(examples)); return true; }
     catch (_) { announce("Storage full or blocked. Export your examples before closing this tab.", true); return false; }
@@ -102,7 +165,7 @@
     if (canRearm) autoArmed = true;
   }
   function updateLiveControls() {
-    const ready = examples.filter(x => x.samples.length >= 3).length;
+    const ready = recognizedClasses().length;
     const checkbox = $("labAutoSpeak");
     checkbox.disabled = ready < 1;
     if (checkbox.disabled) autoSpeak = false;
@@ -148,7 +211,7 @@
       });
       buttons.append(record, remove); row.append(info, buttons); list.append(row);
     }
-    $("labTest").disabled = !enabled || !!capture || !examples.some(x => x.samples.length >= 3);
+    $("labTest").disabled = !enabled || !!capture || recognizedClasses().length===0;
     $("labStop").disabled = !capture;
     updateLiveControls();
   }
@@ -221,7 +284,7 @@
     return previous[m]/FRAMES;
   }
   function classify(sequence) {
-    const ranks = examples.filter(x => x.samples.length >= 3).map(item => ({
+    const ranks = recognizedClasses().map(item => ({
       label:item.label, id:item.id,
       distance:Math.min(...item.samples.map(sample => temporalDistance(sample, sequence)))
     })).sort((a,b) => a.distance-b.distance);
@@ -424,7 +487,7 @@
     });
     $("labAutoSpeak").addEventListener("change", () => {
       const checkbox = $("labAutoSpeak");
-      const ready = examples.some(x=>x.samples.length>=3);
+      const ready = recognizedClasses().length>0;
       autoSpeak = Boolean(checkbox.checked && enabled && ready);
       resetLive();
       autoPauseUntil = performance.now() + 700;
@@ -453,12 +516,23 @@
       pending=null;showResult("Prediction rejected. Please record more varied examples.");
       announce("Prediction rejected. No speech output.");
     });
+    $("sharedLibraryToggle").addEventListener("change", () => {
+      sharedEnabled = $("sharedLibraryToggle").checked;
+      $("sharedLibraryToggle").dataset.userSelected="true";
+      resetLive();
+      pending=null;
+      showResult("No result yet.");
+      renderShared(); redraw();
+      announce(sharedEnabled ? "Public examples enabled. They are only demonstration matches." : "Public examples disabled. Only personal examples are used.");
+    });
     $("labDownload").addEventListener("click",download);
     $("labImport").addEventListener("change",async event=>{
       if(event.target.files?.[0]) await importData(event.target.files[0]);
       event.target.value="";
     });
     redraw(); showResult("No result yet.");
+    renderShared();
+    loadSharedLibrary();
     updateLiveControls();
     announce("Sentence Lab is experimental. It learns a limited collection of recorded signing examples, not general ASL grammar.");
   }
