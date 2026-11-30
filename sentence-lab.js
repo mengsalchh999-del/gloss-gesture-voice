@@ -18,8 +18,8 @@
   const AUTO_CHECK_MS = 900;
   const AUTO_CONFIRMATIONS = 2;
   const AUTO_MAX_DISTANCE = 0.21;
-  const AUTO_COOLDOWN_MS = 10000;
-  const AUTO_HANDS_DOWN_MS = 850;
+  const AUTO_COOLDOWN_MS = 2000;
+  const AUTO_HANDS_DOWN_MS = 600;
   const examples = [];
   let enabled = false;
   let capture = null;
@@ -242,7 +242,7 @@
     }
     autoHandsMissingSince = 0;
     if (!autoArmed) {
-      autoStatus("Cooldown: lower both hands briefly; recognition will re-arm after 10 seconds.");
+      autoStatus("Cooldown: lower both hands briefly; recognition will re-arm after 2 seconds.");
       return;
     }
     if (now < autoPauseUntil) return;
@@ -280,7 +280,7 @@
       "). Not verified sign-language translation.", true);
     window.GlossSetSentence?.(result.label);
     window.GlossSpeakText?.(result.label);
-    autoStatus("Spoken: “" + result.label + "”. Lower hands and wait 10 seconds before the next phrase.");
+    autoStatus("Spoken: “" + result.label + "”. Lower hands briefly and wait 2 seconds before the next phrase.");
     announce("Live auto-speak matched a labeled example. This is experimental recognition, not general ASL.");
   }
   function stopCapture(cancelled = false) {
