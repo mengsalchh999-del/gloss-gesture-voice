@@ -1,4 +1,6 @@
-# GLOSS Level 3 — Sentence Lab experimental prototype
+# PHEASA KAY — Sentence Lab experimental prototype
+
+*Let your hands speak.*
 
 **Important:** This is a research/prototyping step toward sentence-level sign-language recognition, **NOT a general ASL or Khmer Sign Language translator**. It cannot automatically understand unrestricted signed conversation. It compares short, user-labeled signing sequences with examples that the user has recorded.
 
