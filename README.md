@@ -1,4 +1,4 @@
-# GLOSS — Sentence Lab
+# PHEASA KAY — Let your hands speak
 
 An experimental webcam-based signing-to-speech website built with Google MediaPipe. It uses a local **trained-example sequence matcher**, not a general American Sign Language translator.
 
