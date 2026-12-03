@@ -4,32 +4,33 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0a0b0f" />
-  <meta name="description" content="A webcam-based hand gesture to voice prototype powered by Google MediaPipe." />
-  <title>GLOSS — Let your hands speak</title>
+  <meta name="description" content="PHEASA KAY — Let your hands speak. An experimental signing-to-speech prototype powered by Google MediaPipe." />
+  <title>PHEASA KAY — Let your hands speak</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261201-pheasa-kay-v1" />
+  <link rel="stylesheet" href="sentence-lab.css?v=20261201-speed-slider-v1" />
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
   <div class="app-shell">
     <header class="header">
-      <a class="brand" href="#top" aria-label="Gloss home">
+      <a class="brand" href="#top" aria-label="PHEASA KAY home">
         <span class="brand-symbol" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span>gloss<span class="brand-period">.</span></span>
+        <span class="brand-name">PHEASA <span class="brand-period">KAY</span></span>
       </a>
-      <div class="header-center"><span class="header-line"></span><span>GESTURE INTELLIGENCE / EXPERIMENT 01</span><span class="header-line"></span></div>
+      <div class="header-center"><span class="header-line"></span><span>PHEASA KAY / SIGNING RESEARCH</span><span class="header-line"></span></div>
       <div class="header-right"><span class="system-dot"></span><span>LOCAL-FIRST PROTOTYPE</span></div>
     </header>
 
     <main id="top">
       <section class="hero" aria-labelledby="heroTitle">
         <div class="eyebrow"><span class="eyebrow-dash"></span> THE FUTURE OF EXPRESSION <span class="tiny-tag">BETA / 001</span></div>
-        <h1 id="heroTitle">What if your hands <em>had a voice?</em></h1>
+        <h1 id="heroTitle">Let your hands <em>speak.</em></h1>
         <div class="hero-details">
-          <p>Move your hands. Watch AI recognize a gesture. Hear a message spoken aloud. Communication, explored in real time.</p>
+          <p>Sign a trained sequence, see the match, and hear it spoken. Experiment with hand, facial and body movements over time.</p>
           <span class="hero-index">01 / LIVE EXPERIENCE</span>
         </div>
       </section>
@@ -60,32 +61,38 @@
                 </div>
                 <span class="idle-kicker">YOUR CAMERA IS OFFLINE</span>
                 <h2>Make your first move.</h2>
-                <p>Start your camera and hold a gesture inside the frame.</p>
+                <p>Start your camera to capture and test your enrolled signing phrases.</p>
                 <button class="primary-button idle-button" id="idleStart"><span class="button-icon">◉</span> Start camera <span class="button-arrow">↗</span></button>
               </div>
-              <div class="detection-bubble" id="detectionBubble" hidden>
-                <span class="detection-caption">HAND GESTURE <span id="confidenceCaption">—</span></span>
-                <span id="bubbleGesture">Searching...</span>
-                <div class="progress-track"><div class="progress-fill" id="holdProgress"></div></div>
-                <span class="hold-label" id="holdLabel">Hold to confirm</span>
+              <div class="training-record-overlay" id="trainingRecordOverlay" hidden aria-hidden="true">
+                <span class="record-blink">●</span> RECORDING SIGNING EXAMPLE <span id="trainingOverlaySeconds">3.4s</span>
               </div>
+              <div class="live-camera-badge" id="liveCameraBadge" data-phase="off" aria-hidden="true"><span class="live-badge-dot"></span><span id="liveCameraBadgeText">AUTO-SPEAK OFF</span></div>
               <div class="frame-footer"><span>MEDIAPIPE / VISION TASKS</span><span id="frameCount">NO HAND DETECTED</span></div>
             </div>
             <div class="camera-controls">
               <div class="controls-left"><button class="primary-button" id="cameraButton"><span class="button-icon" id="cameraButtonIcon">◉</span><span id="cameraButtonLabel">Start camera</span><span class="button-arrow">↗</span></button>
                 <button class="icon-button" id="mirrorButton" title="Toggle mirrored view" aria-label="Toggle mirrored view">⇄</button>
                 <button class="icon-button" id="landmarksButton" title="Toggle landmark overlay" aria-label="Toggle landmark overlay" aria-pressed="true">⌖</button></div>
-              <div class="controls-right"><label class="toggle-line" for="speechToggle"><span>AUTO VOICE</span><input id="speechToggle" type="checkbox" checked /><span class="switch-ui"></span></label></div>
+              <div class="controls-right"><label class="live-control-toggle" for="labAutoSpeak">
+                  <input id="labAutoSpeak" type="checkbox" disabled />
+                  <span class="live-control-copy"><strong>Live Auto-Speak</strong><small>Voice on match · experimental</small></span>
+                </label></div>
             </div>
-            <div class="alert" id="alert" role="status" aria-live="polite">Ready when you are. Camera access is only requested when you press Start.</div>
-          </div>
-          <aside class="insight-column" aria-label="Recognition results">
-            <article class="insight-card speech-card">
-              <div class="card-topline"><span class="section-number">01</span><span class="card-caption">VOICE TRANSLATION</span><span class="card-mini-icon">↗</span></div>
-              <div class="speech-content"><span class="speech-overline">CURRENT MESSAGE</span><div class="quote-mark">“</div><p id="spokenPhrase" class="spoken-phrase">Waiting for a gesture<span class="punctuation">.</span></p><span id="spokenSub" class="spoken-sub">Your recognized phrase will appear here.</span></div>
-              <div class="speech-footer"><button id="speakAgain" class="replay-button" disabled aria-label="Replay phrase"><span>◖))</span> Speak again</button><span id="speechState">VOICE READY</span></div>
-            </article>
-            <article class="insight-card cues-card"><div class="card-topline"><span class="section-number">02</span><span class="card-caption">FACIAL EXPRESSION CUES</span><span class="card-mini-icon">◌</span></div>
+          <div class="camera-meta-row" aria-label="Live auto-speak and facial expression tracking" >
+            <div class="live-status-panel" id="liveStatusPanel" data-phase="off">
+              <div class="live-status-head"><span class="live-status-pill" id="labAutoPhase">AUTO-SPEAK OFF</span><strong class="live-status-clock" id="labAutoCountdown" aria-hidden="true">—</strong></div>
+              <div id="labAutoState" class="live-status-message" role="status" aria-live="polite">Record at least three examples, then enable Live Auto-Speak.</div>
+              <div class="live-meter"><div id="labAutoProgress" class="live-meter-fill"></div></div>
+              <div class="recognition-speed" aria-label="Recognition speed control">
+                <div class="recognition-speed-heading"><label for="labSpeed">Recognition speed</label><strong id="labSpeedMode">Balanced</strong></div>
+                <input id="labSpeed" type="range" min="0" max="2" step="1" value="1" aria-describedby="labSpeedHint" />
+                <div class="recognition-speed-labels" aria-hidden="true"><span>Fast</span><span>Balanced</span><span>Careful</span></div>
+                <p id="labSpeedHint" class="recognition-speed-hint">Balanced waits for a stable match. Faster responses may make more mistakes.</p>
+              </div>
+              <p class="live-status-foot">Sign only your enrolled phrases. PHEASA KAY can make mistakes; this is not unrestricted ASL translation. Lower your hands briefly between spoken phrases.</p>
+            </div>
+            <article class="insight-card cues-card"><div class="card-topline"><span class="section-number">02</span><span class="card-caption">FACE TRACKING &amp; EXPRESSION CUES</span><span class="card-mini-icon">◌</span></div>
               <div class="cue-primary"><span class="cue-orb" id="cueOrb">✳</span><div><span class="cue-title" id="cueTitle">No face detected</span><span class="cue-secondary" id="cueSubtitle">Optional visual signals</span></div></div>
               <div class="cue-bars">
                 <div class="cue-row"><span>SMILE</span><div class="meter"><i id="smileMeter"></i></div><span id="smileValue">—</span></div>
@@ -94,37 +101,98 @@
               </div>
               <p class="cues-disclaimer">Facial movements are not a reliable measure of someone's emotions.</p>
             </article>
-            <article class="insight-card history-card"><div class="card-topline"><span class="section-number">03</span><span class="card-caption">RECENT MESSAGES</span><button class="text-action" id="clearHistory" aria-label="Clear message history">CLEAR</button></div>
-              <div class="history-list" id="historyList" aria-live="polite"><div class="history-empty">No messages yet. Try a gesture!</div></div>
+          </div>
+          <div class="alert" id="alert" role="status" aria-live="polite">Ready when you are. Camera access is only requested when you press Start.</div>
+          </div>
+          <aside class="insight-column" aria-label="Recognition results">
+            <article class="insight-card speech-card" aria-label="Recognized signed message">
+              <div class="card-topline"><span class="section-number">01</span><span class="card-caption">SIGNED MESSAGE</span><span class="card-mini-icon">↗</span></div>
+              <div class="speech-content"><span class="speech-overline">CURRENT MESSAGE</span><div class="quote-mark">“</div><p id="spokenPhrase" class="spoken-phrase">Waiting for a signed phrase<span class="punctuation">.</span></p><span id="spokenSub" class="spoken-sub">A matched, trained phrase will appear here.</span></div>
+              <div class="speech-footer"><button id="speakAgain" class="replay-button" disabled aria-label="Replay phrase"><span>◖))</span> Speak again</button><span id="speechState">VOICE READY</span></div>
+            </article>
+            <article class="insight-card training-card" id="trainingStudio" aria-labelledby="trainingTitle">
+              <div class="card-topline"><span class="section-number">TRAIN</span><span class="card-caption" id="trainingTitle">YOUR SIGNING PHRASES</span><span class="card-mini-icon">⌖</span></div>
+              <div class="training-card-inner">
+            <label class="lab-label" for="labSentence">Add a phrase label (English)</label>
+            <div class="lab-input-row">
+              <input id="labSentence" maxlength="120" placeholder="e.g. Can you help me?" autocomplete="off" />
+              <button id="labAdd" type="button" class="lab-primary">Add phrase</button>
+            </div>
+            <p class="lab-note">Keep your hands visible in the camera while recording each example. Labels are provided by you—not generated sign-language translations.</p>
+            <div class="training-tracking-panel" id="trainingTrackingPanel" data-state="off">
+              <span class="tracking-light" aria-hidden="true"></span>
+              <div id="labTrackingState" role="status">Camera off · Start camera to track hands</div>
+            </div>
+            <div class="training-capture-panel" id="trainingCapturePanel" data-recording="false">
+              <strong id="labCaptureState">Ready to record your example</strong>
+              <div class="training-meter" aria-hidden="true"><div id="labCaptureProgress"></div></div>
+            </div>
+            <div class="lab-list-head"><strong>My phrase dataset</strong><small id="labCount">0 saved phrases</small></div>
+            <div id="labList" class="lab-list"></div>
+            <p id="labStatus" class="lab-status" role="status">Loading Sentence Lab...</p>
+              </div>
             </article>
           </aside>
+            <article class="insight-card history-card"><div class="card-topline"><span class="section-number">03</span><span class="card-caption">RECENT MESSAGES</span><button class="text-action" id="clearHistory" aria-label="Clear message history">CLEAR</button></div>
+              <div class="history-list" id="historyList" aria-live="polite"><div class="history-empty">No recognized phrases yet. Train a phrase in Sentence Lab.</div></div>
+            </article>
         </div>
         <div class="pipeline" aria-label="Processing stages">
           <div class="pipeline-item" id="handPipeline"><span class="pipeline-icon">✋</span><span class="pipeline-info"><strong>Hand tracking</strong><small>21 points per hand</small></span><span class="pipeline-light"></span></div>
           <div class="pipeline-item" id="facePipeline"><span class="pipeline-icon">◎</span><span class="pipeline-info"><strong>Expression cues</strong><small>Face blendshapes</small></span><span class="pipeline-light"></span></div>
-          <div class="pipeline-item" id="phrasePipeline"><span class="pipeline-icon">✧</span><span class="pipeline-info"><strong>Phrase mapping</strong><small>5 example gestures</small></span><span class="pipeline-light"></span></div>
+          <div class="pipeline-item" id="phrasePipeline"><span class="pipeline-icon">✧</span><span class="pipeline-info"><strong>Sequence matching</strong><small>Trained phrase examples</small></span><span class="pipeline-light"></span></div>
           <div class="pipeline-item" id="voicePipeline"><span class="pipeline-icon">◖))</span><span class="pipeline-info"><strong>Voice output</strong><small>Browser speech</small></span><span class="pipeline-light"></span></div>
         </div>
       </section>
 
-      <section class="learn-section" aria-labelledby="tryTitle">
-        <div class="learn-head"><div><span class="eyebrow small-eyebrow">THE PLAYGROUND / 005</span><h2 id="tryTitle">Five gestures. <em>Infinite possibility.</em></h2><p>Try these simple built-in MediaPipe gestures, each mapped to a sample phrase. These mappings are not sign-language translations.</p></div><div class="handprint-circle" aria-hidden="true">✳</div></div>
-        <div class="gesture-grid" id="gestureGrid">
-          <div class="gesture-card"><span class="gesture-num">01 / OPEN PALM</span><span class="gesture-symbol">✋</span><strong>Hello.</strong><small>Open your hand</small></div>
-          <div class="gesture-card"><span class="gesture-num">02 / CLOSED FIST</span><span class="gesture-symbol">✊</span><strong>Stop.</strong><small>Close your hand</small></div>
-          <div class="gesture-card"><span class="gesture-num">03 / THUMB UP</span><span class="gesture-symbol">👍</span><strong>Yes!</strong><small>Raise your thumb</small></div>
-          <div class="gesture-card"><span class="gesture-num">04 / VICTORY</span><span class="gesture-symbol">✌️</span><strong>Thank you.</strong><small>Two fingers up</small></div>
-          <div class="gesture-card"><span class="gesture-num">05 / POINTING UP</span><span class="gesture-symbol">☝️</span><strong>I need help.</strong><small>Point one finger up</small></div>
+      <section class="sentence-lab-section" id="sentenceLab" aria-labelledby="sentenceLabTitle">
+        <div class="sentence-lab-intro">
+          <span class="eyebrow small-eyebrow">RESEARCH WORKSPACE / LEVEL 3</span>
+          <h2 id="sentenceLabTitle">Test your signing <em>and manage samples.</em></h2>
+          <p>Add phrases and record training examples next to your live camera above. Use this section to test recognition and export or import your data. PHEASA KAY matches labeled movement sequences; it is <strong>not general ASL translation</strong> or a validated sign-language model.</p>
+        </div>
+        <div class="lab-grid lab-test-grid">
+          <div class="lab-panel lab-test-panel">
+            <div class="lab-list-head"><strong>Test recognition</strong><small>3.4s clip</small></div>
+            <p class="lab-note">Record at least three different examples per phrase. Keep your hands and upper body in frame. Recognition uses an experimental sequence distance threshold—not calibrated confidence or a true language-translation model.</p>
+            <div class="lab-actions">
+              <button id="labTest" type="button" class="lab-primary" disabled>Record test signing</button>
+              <button id="labStop" type="button" class="lab-small-button" disabled>Finish recording</button>
+            </div>
+            <p class="lab-note">Training has moved beside the camera. Test matching here, or enable Live Auto-Speak beside Start Camera.</p>
+            <div class="lab-output">
+              <span class="lab-output-label">PREDICTION / HUMAN REVIEW</span>
+              <p id="labResult">No result yet.</p>
+              <div class="lab-actions">
+                <button id="labConfirm" type="button" class="lab-primary" disabled>Confirm &amp; speak</button>
+                <button id="labReject" type="button" class="lab-small-button" disabled>Reject</button>
+              </div>
+            </div>
+            <div class="lab-actions lab-data-actions">
+              <button id="labDownload" type="button" class="lab-small-button">Export samples (.json)</button>
+              <label class="lab-import-label" for="labImport">Import samples (.json)</label>
+              <input id="labImport" type="file" accept=".json,application/json" hidden />
+            </div>
+            <p class="lab-note">Saved samples are landmark sequences in this browser; no webcam videos are stored. Exporting creates a file that you control. The system cannot tell whether a manually labeled sentence is correct sign language.</p>
+          </div>
         </div>
       </section>
 
-      <section class="custom-section" aria-labelledby="customTitle">
-        <div class="custom-copy"><span class="eyebrow small-eyebrow">PERSONALIZE / EXPERIMENT</span><h2 id="customTitle">Make the words <em>yours.</em></h2><p>Edit what each built-in gesture says. Your mappings are saved in this browser only. This does not train new signs.</p></div>
-        <div class="custom-panel"><div id="mappingEditor"></div><button class="secondary-button" id="saveMappings">Save phrase mappings <span>↗</span></button></div>
-      </section>
     </main>
-    <footer class="footer"><span>GLOSS<span class="footer-dot">.</span> / AN EXPERIMENT IN ACCESSIBLE COMMUNICATION</span><span>MADE WITH GOOGLE MEDIAPIPE + WEB SPEECH API</span><span>© 2026 / PROTOTYPE</span></footer>
+    <footer class="footer"><span>PHEASA KAY / LET YOUR HANDS SPEAK</span><span>MEDIAPIPE LANDMARKS + LOCAL PHRASE MATCHING + WEB SPEECH</span><span>© 2026 / PROTOTYPE</span></footer>
   </div>
-  <script type="module" src="app.js"></script>
+  <script src="sentence-lab.js?v=20261201-speed-slider-v1" defer></script>
+  <script type="module" src="app.js?v=20261201-speed-slider-v1"></script>
+  <script>
+    window.addEventListener("load", () => {
+      const status = document.getElementById("labStatus");
+      window.setTimeout(() => {
+        if (status && status.textContent.trim() === "Loading Sentence Lab...") {
+          status.textContent = "Sentence Lab did not initialize. Reload once with Command + Shift + R. If it persists, open Developer Tools → Console and share the red error.";
+          status.classList.add("error");
+        }
+      }, 2200);
+    });
+  </script>
 </body>
 </html>

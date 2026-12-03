@@ -1,0 +1,458 @@
+/* GLOSS experimental sentence recognition workspace */
+.sentence-lab-section{margin:64px 0 30px;border:1px solid #38483f;border-radius:18px;padding:32px;background:linear-gradient(135deg,#131b1c,#0d1119 60%,#171721)}
+.sentence-lab-intro{max-width:850px;margin-bottom:27px}
+.sentence-lab-intro h2{font:500 clamp(30px,4.3vw,55px)/1.1 'Space Grotesk',sans-serif;letter-spacing:-2px;margin:15px 0}
+.sentence-lab-intro p{color:#b5c1c1;font-size:14px;line-height:1.75;margin:0}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lab-panel{min-width:0;border-radius:12px;background:rgba(8,12,18,.78);border:1px solid #313d42;padding:22px;display:flex;flex-direction:column;gap:13px}
+.lab-label{font-weight:700;color:#cde0d7;font-size:12px;letter-spacing:.3px}
+.lab-panel select,.lab-panel input[type=text],.lab-panel input:not([type]){width:100%;min-width:0;min-height:44px;padding:12px;border:1px solid #4e6560;border-radius:8px;background:#172226;color:#edf6f1;font:inherit;font-size:13px}
+.lab-panel input::placeholder{color:#899c9a}
+.lab-input-row{display:flex;gap:8px;align-items:stretch}
+.lab-primary,.lab-small-button,.lab-import-label{border:1px solid #668d7c;border-radius:7px;background:#1d2d29;color:#d9ffe8;min-height:40px;padding:10px 13px;font:700 12px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.lab-primary{background:#a6ffcb;color:#10251b;border-color:#a6ffcb}
+.lab-primary:hover:not(:disabled){background:#caffdf}
+.lab-small-button:hover:not(:disabled),.lab-import-label:hover{background:#345044}
+.lab-primary:disabled,.lab-small-button:disabled{opacity:.4;cursor:not-allowed}
+.lab-note,.lab-empty{margin:0;color:#92a49f;font-size:12px;line-height:1.7}
+.lab-list-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-top:9px}
+.lab-list-head strong{font-size:13px;color:#e2eee8}
+.lab-list-head small{font-size:10px;color:#9ab5a5;white-space:nowrap}
+.lab-list{display:flex;flex-direction:column;gap:9px;max-height:340px;overflow:auto}
+.lab-row{display:flex;align-items:center;justify-content:space-between;gap:13px;padding:13px;border:1px solid #394743;border-radius:8px;background:#16201e}
+.lab-row-info{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lab-row-info strong{overflow-wrap:anywhere;font-size:12px}
+.lab-row-info small{color:#a6b8ae;font-size:11px;line-height:1.5}
+.lab-row-actions,.lab-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lab-row-actions button{font-size:11px;min-height:34px;padding:7px 10px}
+.lab-danger{color:#ffd3cf;border-color:#8f6260;background:#392325}
+.lab-output{border:1px solid #4a6054;border-radius:10px;padding:17px;background:#182923;display:flex;flex-direction:column;gap:14px}
+.lab-output-label{font-size:10px;letter-spacing:1.3px;color:#a6ffcb;font-weight:800}
+.lab-output p{font-size:14px;line-height:1.65;color:#e1f3e8;overflow-wrap:anywhere;margin:0}
+.lab-status{padding:12px 14px;background:#1b2527;border-radius:8px;color:#bdebd1;font-size:12px;line-height:1.7;margin:0}
+.lab-status.error{background:#352124;color:#ffc7ca}
+.lab-data-actions{padding-top:8px;border-top:1px solid #38433d}
+.lab-import-label{display:inline-flex;align-items:center}
+.lab-panel button:focus-visible,.lab-panel input:focus-visible,.lab-panel select:focus-visible,.lab-import-label:focus-visible{outline:2px solid #a6ffcb;outline-offset:2px}
+@media(max-width:930px){.lab-grid{grid-template-columns:1fr}.lab-row{align-items:flex-start}}
+@media(max-width:550px){.sentence-lab-section{margin-top:38px;padding:18px}.lab-panel{padding:15px}.lab-input-row{flex-direction:column}.lab-row{flex-direction:column}.lab-row-actions{width:100%}}
+
+/* Optional live listening controls; manual confirmation is the default. */
+.lab-auto-panel{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #48745d;background:linear-gradient(130deg,#1b3026,#14201e);border-radius:10px}
+.lab-auto-label{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.lab-auto-label input{appearance:auto;accent-color:#a6ffcb;flex-shrink:0;width:19px;height:19px;margin-top:3px}
+.lab-auto-label span{display:flex;flex-direction:column;gap:6px}
+.lab-auto-label strong{color:#d9ffea;font-size:13px}
+.lab-auto-label small{font-size:11px;color:#a6c9b6;line-height:1.5}
+.lab-auto-panel #labAutoState{font-weight:700;color:#b8f3d2}
+
+/* Camera-side live signing indicator */
+.camera-stage .live-camera-badge{position:absolute;right:26px;bottom:63px;z-index:8;display:flex;align-items:center;gap:9px;border:1px solid #5f756b;border-radius:7px;padding:10px 12px;background:rgba(7,15,17,.85);color:#d5f6e7;font:800 10px 'DM Sans',sans-serif;letter-spacing:1.1px;backdrop-filter:blur(9px);pointer-events:none}
+.live-badge-dot{display:block;width:7px;height:7px;border-radius:50%;background:#8c9298;flex-shrink:0}
+.live-camera-badge[data-phase=ready] .live-badge-dot,.live-camera-badge[data-phase=listening] .live-badge-dot{background:#a6ffcb;box-shadow:0 0 10px #a6ffcb}
+.live-camera-badge[data-phase=verifying] .live-badge-dot,.live-camera-badge[data-phase=speaking] .live-badge-dot{background:#a6e3ff;box-shadow:0 0 10px #a6e3ff}
+.live-camera-badge[data-phase=cooldown] .live-badge-dot{background:#ffcb98;box-shadow:0 0 10px #ffcb98}
+.live-control-toggle{display:flex;align-items:center;gap:9px;cursor:pointer;padding:8px 12px;background:#18302a;border:1px solid #5f937b;border-radius:9px}
+.live-control-toggle input{width:19px;height:19px;accent-color:#a6ffcb;margin:0;flex-shrink:0;cursor:pointer}
+.live-control-toggle input:disabled{cursor:not-allowed}
+.live-control-copy{display:flex;flex-direction:column;gap:3px}
+.live-control-copy strong{color:#e0ffe9;font-size:11px}
+.live-control-copy small{color:#a2cbb5;font-size:9px;line-height:1.4}
+.live-status-panel{border:1px solid #456556;background:#172820;border-radius:10px;margin:12px 0 0;padding:15px 17px;display:flex;flex-direction:column;gap:9px}
+.live-status-panel[data-phase=cooldown]{border-color:#997452;background:#30251e}
+.live-status-panel[data-phase=verifying],.live-status-panel[data-phase=speaking]{border-color:#668aaa;background:#192733}
+.live-status-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.live-status-pill{font-size:10px;letter-spacing:1.6px;color:#b8f9d6;font-weight:800}
+.live-status-panel[data-phase=cooldown] .live-status-pill{color:#ffe0b2}
+.live-status-clock{font-variant-numeric:tabular-nums;font:600 21px 'Space Grotesk',sans-serif;color:#e9fff1}
+.live-status-message{color:#effcf1;font-size:14px;line-height:1.5;font-weight:600;min-height:22px}
+.live-meter{width:100%;height:5px;background:#34483e;border-radius:50px;overflow:hidden}
+.live-meter-fill{width:0%;height:100%;border-radius:50px;background:#a6ffcb;transition:width .1s ease}
+.live-status-panel[data-phase=cooldown] .live-meter-fill{background:#ffd29f}
+.live-status-foot{font-size:10px;line-height:1.7;color:#99bbab;margin:0}
+@media(max-width:580px){.camera-stage .live-camera-badge{right:18px;bottom:52px}.live-control-toggle{padding:7px}.live-status-panel{padding:12px}.live-control-copy small{display:none}}
+
+/* Training studio lives beside the camera: see landmark tracking and record examples without scrolling. */
+.training-card{overflow:hidden;min-height:0}
+.training-card-inner{display:flex;flex-direction:column;gap:12px;padding:16px 17px 18px}
+.training-card .lab-label,.training-card .lab-list-head strong{font-weight:700;color:#dff9ec}
+.training-card .lab-input-row{display:flex;align-items:stretch;gap:8px;min-width:0}
+.training-card .lab-input-row input{width:100%;min-width:0;flex:1;padding:11px 12px;border-radius:8px;border:1px solid #547468;background:#14201e;color:#f1fff6;font:inherit;font-size:13px}
+.training-card .lab-input-row input::placeholder{color:#9db3a9}
+.training-card .lab-input-row button{flex-shrink:0}
+.training-card .lab-list{max-height:260px;overflow-y:auto}
+.training-card .lab-row{flex-wrap:wrap}
+.training-card .lab-row-actions{flex-wrap:wrap}
+.training-card .lab-status{font-size:11px}
+.training-tracking-panel{display:flex;align-items:center;gap:10px;background:#172722;border:1px solid #5b7566;border-radius:9px;padding:10px 12px;font-size:12px;color:#e2fce8;min-height:43px}
+.training-tracking-panel .tracking-light{width:9px;height:9px;border-radius:100%;background:#889b95;flex-shrink:0}
+.training-tracking-panel[data-state="tracking"] .tracking-light{background:#9dffbd;box-shadow:0 0 0 4px rgba(146,255,185,.14)}
+.training-tracking-panel[data-state="searching"] .tracking-light{background:#ffc885}
+.training-capture-panel{padding:11px 12px;border:1px solid #435a50;border-radius:8px;background:#111f1c;display:flex;flex-direction:column;gap:9px}
+.training-capture-panel strong{font-size:11px;color:#c4e9d3;line-height:1.5;overflow-wrap:anywhere}
+.training-capture-panel[data-recording="true"]{border-color:#d49b85;background:#2b2221}
+.training-capture-panel[data-recording="true"] strong{color:#ffd8bd}
+.training-meter{height:5px;border-radius:99px;background:#384c43;overflow:hidden}
+#labCaptureProgress{width:0%;height:100%;background:#a6ffd0;transition:width .09s linear;border-radius:99px}
+.training-capture-panel[data-recording="true"] #labCaptureProgress{background:#ffb18a}
+.training-record-overlay{position:absolute;top:62px;left:20px;z-index:12;border:1px solid rgba(255,170,138,.7);background:rgba(30,13,12,.87);color:#ffd9c6;font:700 11px 'DM Sans',sans-serif;padding:10px 13px;border-radius:9px;letter-spacing:.6px;pointer-events:none}
+.training-record-overlay[hidden]{display:none!important}
+.record-blink{color:#ff8066;font-size:14px;vertical-align:middle;animation:train-blink 1.1s ease-in-out infinite}
+@keyframes train-blink{50%{opacity:.2}}
+.lab-test-grid{display:block}
+.lab-test-grid>.lab-test-panel{max-width:none;width:100%}
+.shared-library-below{margin-bottom:18px}
+@media(max-width:1150px){.training-card .lab-input-row{flex-wrap:wrap}.training-card .lab-input-row button{width:100%}}
+@media(max-width:700px){.training-card-inner{padding:15px}.training-record-overlay{top:55px;left:12px;font-size:9px}}
+
+/* Facial tracking is displayed immediately below live auto-speak, in the camera column. */
+.camera-column > .cues-card{margin-top:12px;padding:17px;min-height:0;gap:0;overflow:visible}
+.camera-column > .cues-card .cue-primary{margin:14px 0 16px}
+.camera-column > .cues-card .cue-bars{gap:12px}
+.camera-column > .cues-card .cue-row{grid-template-columns:100px minmax(0,1fr) 39px}
+.camera-column > .cues-card .cues-disclaimer{margin:14px 0 0}
+.insight-column{display:flex;flex-direction:column;gap:12px;min-height:0}
+.insight-column > .insight-card{flex:0 0 auto}
+.insight-column > .speech-card{min-height:245px}
+.insight-column > .history-card{min-height:145px}
+@media(max-width:850px){
+  .insight-column{display:flex;flex-direction:column;gap:12px}
+  .camera-column > .cues-card{min-height:0}
+}
+@media(max-width:580px){
+  .camera-column > .cues-card{padding:15px}
+  .camera-column > .cues-card .cue-row{grid-template-columns:82px minmax(0,1fr) 32px}
+}
+
+/* Compact live studio: keep signed message above the accessible training controls. */
+.workspace-grid{align-items:start}
+.workspace-grid .camera-stage{height:clamp(300px,38vh,420px)}
+.workspace-grid .insight-column{gap:8px}
+.workspace-grid .speech-card{min-height:0!important;padding:12px 15px}
+.workspace-grid .speech-content{min-height:0;justify-content:center;padding:7px 0}
+.workspace-grid .speech-content .quote-mark{font-size:36px;line-height:.7;margin:4px 0 5px}
+.workspace-grid .spoken-phrase{font-size:clamp(21px,2.4vw,31px);line-height:1.1;margin:0 0 6px}
+.workspace-grid .speech-overline{font-size:8px}
+.workspace-grid .spoken-sub{font-size:9px}
+.workspace-grid .speech-footer{padding-top:7px}
+.workspace-grid .training-card{min-height:0;overflow:visible}
+.workspace-grid .training-card .card-topline{padding:0}
+.workspace-grid .training-card-inner{gap:8px;padding:10px 0 0}
+.workspace-grid .training-card .lab-note{font-size:10px;line-height:1.4;margin:0}
+.workspace-grid .training-card .lab-input-row input{padding:8px 10px;font-size:12px}
+.workspace-grid .training-card .lab-input-row button{padding:8px 10px;font-size:11px}
+.workspace-grid .training-tracking-panel{padding:7px 9px;min-height:30px;font-size:11px}
+.workspace-grid .training-capture-panel{padding:7px 9px;gap:6px}
+.workspace-grid .training-card .lab-list-head{margin:1px 0 0}
+.workspace-grid .training-card .lab-list{max-height:190px;overflow:auto;overscroll-behavior:contain}
+.workspace-grid .training-card .lab-row{padding:8px;gap:7px}
+.workspace-grid .training-card .lab-row-info{min-width:0}
+.workspace-grid .training-card .lab-row-actions{gap:6px}
+.workspace-grid .training-card .lab-row-actions button{padding:7px 9px;min-height:30px;font-size:10px}
+.workspace-grid .training-card .lab-status{margin:0;line-height:1.4}
+.workspace-grid .history-card{min-height:120px}
+.workspace-grid .camera-column > .cues-card{padding:12px 15px}
+.workspace-grid .camera-column > .cues-card .cue-primary{margin:8px 0 9px}
+.workspace-grid .camera-column > .cues-card .cue-bars{gap:8px}
+.workspace-grid .camera-column > .cues-card .cues-disclaimer{margin:9px 0 0}
+.workspace-grid .live-status-panel{padding:11px 14px;gap:7px}
+.workspace-grid .live-status-foot{line-height:1.35}
+.workspace-grid .camera-controls{margin-top:8px}
+@media(max-width:850px){
+  .workspace-grid .camera-stage{height:clamp(290px,45vh,410px)}
+  .workspace-grid .training-card .lab-list{max-height:220px}
+}
+@media(max-width:580px){
+  .workspace-grid .speech-card{padding:12px}
+  .workspace-grid .training-card .lab-input-row{flex-wrap:nowrap}
+  .workspace-grid .training-card .lab-input-row button{width:auto}
+  .workspace-grid .training-card .lab-list{max-height:195px}
+}
+
+/* Full-width live studio layout (2026-12-01).
+   Preserve the same video and landmark canvas size so overlays align.
+   Auto-speak and facial cues share a row beneath the camera. */
+.workspace-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  align-items:start;
+}
+.workspace-grid > .camera-column,
+.workspace-grid > .camera-meta-row,
+.workspace-grid > .insight-column,
+.workspace-grid > #alert {
+  grid-column:1 / -1;
+  min-width:0;
+}
+.workspace-grid .camera-stage{
+  width:100%;
+  height:clamp(420px,57vh,680px);
+  background-color:#0d141b;
+}
+.workspace-grid .camera-stage video,
+.workspace-grid .camera-stage canvas{
+  object-fit:contain; /* Show entire camera feed, not cropped */
+}
+.workspace-grid .camera-meta-row{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-items:stretch;
+}
+.workspace-grid .camera-meta-row > .live-status-panel,
+.workspace-grid .camera-meta-row > .cues-card{
+  margin:0;
+  min-width:0;
+  height:100%;
+  min-height:0;
+}
+.workspace-grid .camera-meta-row > .cues-card{
+  padding:14px 17px;
+  overflow:visible;
+}
+.workspace-grid .camera-meta-row > .cues-card .cue-primary{margin:10px 0}
+.workspace-grid .camera-meta-row > .cues-card .cue-bars{gap:9px}
+.workspace-grid .camera-meta-row > .cues-card .cue-row{
+  grid-template-columns:100px minmax(0,1fr) 34px;
+}
+.workspace-grid .camera-meta-row > .cues-card .cues-disclaimer{
+  margin:11px 0 0;
+}
+.workspace-grid > #alert{margin:0;min-height:0}
+.workspace-grid > .insight-column{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:auto auto;
+  gap:12px;
+  align-items:start;
+}
+.workspace-grid > .insight-column > .speech-card,
+.workspace-grid > .insight-column > .training-card{grid-column:auto;min-width:0;align-self:stretch}
+.workspace-grid > .insight-column > .history-card{grid-column:1 / -1;min-height:0}
+.workspace-grid > .insight-column > .training-card .lab-list{max-height:220px}
+@media(max-width:850px){
+  .workspace-grid .camera-stage{height:clamp(350px,52vh,550px)}
+  .workspace-grid > .insight-column{grid-template-columns:1fr}
+  .workspace-grid > .insight-column > .history-card{grid-column:1}
+}
+@media(max-width:650px){
+  .workspace-grid .camera-stage{height:clamp(280px,48vh,450px)}
+  .workspace-grid .camera-meta-row{grid-template-columns:1fr}
+  .workspace-grid .camera-meta-row > .cues-card .cue-row{grid-template-columns:82px minmax(0,1fr) 32px}
+}
+
+/* Final two-card layout: Auto-Speak and Face Tracking share one horizontal row.
+   The camera is taller so the full signing area remains prominent. */
+.workspace-grid > .camera-meta-row{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:12px;
+  align-items:stretch;
+  width:100%;
+}
+.workspace-grid > .camera-meta-row > .live-status-panel,
+.workspace-grid > .camera-meta-row > .cues-card{
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  margin:0;
+  align-self:stretch;
+  box-sizing:border-box;
+}
+.workspace-grid > .camera-meta-row > .live-status-panel{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:13px 17px;
+}
+.workspace-grid > .camera-meta-row > .cues-card{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:13px 17px;
+}
+.workspace-grid > .camera-meta-row > .cues-card .cue-primary{margin:8px 0}
+.workspace-grid > .camera-meta-row > .cues-card .cue-bars{gap:7px}
+.workspace-grid > .camera-meta-row > .cues-card .cues-disclaimer{margin:9px 0 0}
+.workspace-grid > .camera-column .camera-stage{
+  height:clamp(530px,72vh,820px);
+}
+@media(max-width:850px){
+  .workspace-grid > .camera-column .camera-stage{height:clamp(410px,58vh,630px)}
+}
+@media(max-width:650px){
+  .workspace-grid > .camera-meta-row{
+    grid-template-columns:1fr !important;
+  }
+  .workspace-grid > .camera-column .camera-stage{height:clamp(320px,48vh,480px)}
+}
+
+/* Sketch-based studio: large camera left, message and training right.
+   Auto-Speak and facial tracking share a row beneath the left camera. */
+.workspace-grid{
+  display:grid !important;
+  grid-template-columns:minmax(0,1.95fr) minmax(310px,.9fr) !important;
+  grid-template-areas:
+    "camera sidebar"
+    "history history";
+  gap:12px !important;
+  align-items:start;
+}
+.workspace-grid > .camera-column{
+  grid-area:camera;
+  grid-column:auto !important;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+}
+.workspace-grid > .insight-column{
+  grid-area:sidebar;
+  grid-column:auto !important;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  grid-template-rows:180px minmax(530px,auto);
+  gap:12px;
+  min-width:0;
+  min-height:0;
+  align-items:stretch;
+}
+.workspace-grid > .history-card{
+  grid-area:history;
+  grid-column:1 / -1;
+  min-height:0 !important;
+}
+.workspace-grid .camera-column .camera-stage{
+  height:clamp(430px,57vh,650px) !important;
+  width:100%;
+  min-width:0;
+}
+.workspace-grid .camera-column .camera-stage video,
+.workspace-grid .camera-column .camera-stage canvas{
+  object-fit:contain;
+}
+.workspace-grid .camera-column > .camera-controls{
+  margin-top:0;
+}
+.workspace-grid .camera-column > .camera-meta-row{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  gap:12px;
+  align-items:stretch;
+  width:100%;
+  min-width:0;
+}
+.workspace-grid .camera-column > .camera-meta-row > .live-status-panel,
+.workspace-grid .camera-column > .camera-meta-row > .cues-card{
+  box-sizing:border-box;
+  margin:0;
+  min-width:0;
+  min-height:195px;
+  height:100%;
+  align-self:stretch;
+  padding:14px;
+}
+.workspace-grid .camera-column > .camera-meta-row > .live-status-panel{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.workspace-grid .camera-column > .camera-meta-row > .cues-card{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.workspace-grid .camera-column > .camera-meta-row > .cues-card .cue-primary{margin:10px 0}
+.workspace-grid .camera-column > .camera-meta-row > .cues-card .cue-bars{gap:9px}
+.workspace-grid .camera-column > .camera-meta-row > .cues-card .cue-row{
+  grid-template-columns:72px minmax(0,1fr) 31px;gap:6px;
+}
+.workspace-grid .camera-column > .camera-meta-row > .cues-card .cues-disclaimer{
+  margin:10px 0 0;
+}
+.workspace-grid .camera-column > #alert{
+  margin:0;min-height:0;
+}
+.workspace-grid > .insight-column > .speech-card{
+  grid-column:1 !important;
+  min-height:0 !important;
+  height:100%;
+  padding:15px;
+}
+.workspace-grid > .insight-column > .speech-card .speech-content{
+  min-height:0;padding:4px 0;
+}
+.workspace-grid > .insight-column > .speech-card .quote-mark{font-size:29px;margin:2px 0 5px}
+.workspace-grid > .insight-column > .speech-card .spoken-phrase{font-size:clamp(20px,2vw,27px)}
+.workspace-grid > .insight-column > .training-card{
+  grid-column:1 !important;
+  min-height:0 !important;
+  height:100%;
+  overflow:hidden;
+}
+.workspace-grid > .insight-column > .training-card .training-card-inner{
+  min-height:0;
+}
+.workspace-grid > .insight-column > .training-card .lab-list{
+  max-height:350px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.workspace-grid > .insight-column > .training-card .lab-input-row{
+  flex-wrap:wrap;
+}
+.workspace-grid > .insight-column > .training-card .lab-input-row button{
+  width:100%;
+}
+@media(max-width:1050px){
+  .workspace-grid{
+    grid-template-columns:minmax(0,1.4fr) minmax(285px,1fr) !important;
+  }
+  .workspace-grid .camera-column .camera-stage{height:clamp(360px,48vh,530px) !important}
+}
+@media(max-width:850px){
+  .workspace-grid{
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-areas:"camera" "sidebar" "history";
+  }
+  .workspace-grid .camera-column .camera-stage{height:clamp(340px,50vh,560px) !important}
+  .workspace-grid > .insight-column{grid-template-rows:auto auto}
+  .workspace-grid > .insight-column > .training-card{height:auto}
+}
+@media(max-width:520px){
+  .workspace-grid .camera-column > .camera-meta-row{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .workspace-grid .camera-column .camera-stage{height:clamp(290px,43vh,450px) !important}
+  .workspace-grid .camera-column > .camera-meta-row > .live-status-panel,
+  .workspace-grid .camera-column > .camera-meta-row > .cues-card{min-height:0}
+}
+
+/* Recognition timing control (Fast / Balanced / Careful) */
+.recognition-speed{
+  display:flex;flex-direction:column;gap:7px;
+  padding:10px 0 5px;margin:3px 0 1px;
+  border-top:1px solid rgba(181,255,216,.18);
+}
+.recognition-speed-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.recognition-speed-heading label{
+  font:700 11px "DM Sans",sans-serif;color:#c9f4dc;letter-spacing:.3px;
+}
+.recognition-speed-heading strong{
+  font:700 11px "DM Sans",sans-serif;color:#a5ffd1;
+}
+.recognition-speed input[type=range]{
+  width:100%;height:24px;margin:0;padding:0;
+  accent-color:#a5ffd1;cursor:pointer;
+}
+.recognition-speed-labels{
+  display:flex;justify-content:space-between;gap:9px;
+  color:#aec1b7;font-size:10px;line-height:1.3;
+}
+.recognition-speed-hint{
+  font-size:10px;line-height:1.45;color:#a5bfb0;margin:3px 0 0;
+}

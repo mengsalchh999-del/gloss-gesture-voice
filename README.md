@@ -1,66 +1,39 @@
-# GLOSS — Hand Gesture to Speech (MediaPipe Demo)
+# PHEASA KAY — Let your hands speak
 
-A stylish, webcam-based gesture-recognition web prototype inspired by the supplied concept video.
+An experimental webcam-based signing-to-speech website built with Google MediaPipe. It uses a local **trained-example sequence matcher**, not a general American Sign Language translator.
 
 ## Features
 
-- Google MediaPipe Gesture Recognizer recognizes five **built-in** gestures: Open Palm, Closed Fist, Thumb Up, Victory, Pointing Up.
-- Shows hand landmark skeletons on top of the mirrored live webcam feed.
-- Optional MediaPipe Face Landmarker shows **facial movement cues** (smile, raised brows, open mouth). These do **not** classify emotions, intentions, or sign-language grammar.
-- Maps recognized gestures to example phrases, which the browser reads aloud with the Web Speech API.
-- Recognizes only after a gesture remains steady for ~0.85 seconds; no constant repeat while the gesture is held.
-- You can edit the five **phrase mappings**; changes are stored in your browser's localStorage.
-- Start/stop camera, mirror toggle, overlay toggle, voice toggle, replay, message history.
-- Runs entirely in the browser; no API key or paid LLM needed.
+- Tracks **two hands, facial movement cues, and body landmarks** in the browser.
+- Lets you add up to 20 labeled phrases with 3–10 training examples per phrase.
+- Records short movement sequences as landmarks, not webcam video.
+- Matches test signing to your own recorded examples and lets you **Confirm & speak**.
+- Offers an optional **Live Auto-Speak** toggle **beside Start Camera**, disabled until you've saved at least three training examples for one phrase.
+- Shows visible **Ready to sign, Listening, Verifying, Speaking, and Cooldown** states beside the camera, including a one-second cooldown countdown.
+- Requires you to lower hands between spoken phrases to limit repetition.
+- Keeps a browser-local dataset and supports JSON import/export. Data is **not shared automatically** with other visitors.
+- Browser text-to-speech output with no paid voice API.
 
-## Run it on Mac or Windows
+**The five default gesture cards and their phrase-mapping editor have been removed.** This version focuses only on enrolled signing sequences.
 
-1. Download and extract `gloss-gesture-voice.zip`.
-2. Open Terminal (Mac), or a terminal (Windows), and move into the extracted folder:
+## Try it
 
-   ```bash
-   cd /path/to/gloss-gesture-voice
-   ```
-3. Start a local web server using Python 3:
-
+1. Open the published GitHub Pages URL, or serve the project locally:
    ```bash
    python3 -m http.server 8000
    ```
+2. Open `http://localhost:8000` (or your HTTPS website URL). Start the camera and permit access.
+3. Scroll to **Sentence Lab**, add a phrase label, and use **Record example** three or more times while signing that phrase. Avoid training on random gestures while labeling them authentic ASL.
+4. Test with **Record test signing**. Confirm a correct phrase to speak.
+5. To try hands-free speech, enable **Live Auto-Speak** beside Start Camera. Watch the camera-side status panel. The system tries to speak a trained phrase only after repeated close matches, then requires a short hands-down reset and a **minimum 1-second cooldown**.
+6. Export samples before clearing browser site data, changing browser, or moving from localhost to GitHub Pages.
 
-   Windows may use `python -m http.server 8000` instead.
+## Important limitations
 
-4. Open **http://localhost:8000** in **Chrome or Edge** (Safari may work too).
-5. Click **Start camera**, allow the webcam permission, and wait for MediaPipe models to load.
-6. Hold one gesture steady for about a second until it is confirmed.
+This is **not** a validated sign-language translator. A language model trained on authentic signed sentences has not been integrated. The 3.4-second recordings and dynamic-time-warping landmark matcher only compare user-labeled sequences; they do not understand ASL grammar or translate arbitrary signs. Matching distances are heuristic and **not calibrated confidence scores**. Even live auto-speak can output the wrong phrase. Do not rely on it for emergencies or high-stakes communication.
 
-**Important:** This application needs internet access to download MediaPipe JavaScript/WASM and Google's `.task` model files. It does **not** require an OpenAI API key. Run from `localhost` or HTTPS: opening `index.html` as `file://` is not supported because module loading / camera access may fail.
+For data privacy, movement landmarks stay in local browser storage unless you export the JSON yourself. Since movement and face-related data can be sensitive, share with consent and avoid uploading private examples publicly.
 
-## What it can and can't do
+For detailed usage and research limitations, see [SENTENCE_LAB_GUIDE.md](SENTENCE_LAB_GUIDE.md).
 
-This is a **demo of five static gesture categories** with user-defined spoken phrases. It is **not** a full ASL, Cambodian Sign Language, or universal sign-language translator. The word mappings are **not** claimed to be authentic signs. Dynamic sign languages require curated datasets and temporal hand, body, and face processing, ideally developed with native sign-language users. MediaPipe face blendshapes measure visible facial movements, **not emotional state**. There is no LLM in this version.
-
-The **phrase editor is NOT a machine-learning training workflow**. To recognize new gestures beyond the built-in MediaPipe classes, the next version needs a dataset collector and a separate classifier or a custom MediaPipe Gesture Recognizer model.
-
-## Privacy and accessibility
-
-Camera processing happens locally in the browser after external model files load. The application doesn't intentionally upload camera frames or save videos. Speech plays locally using the installed browser/system voices. Phrase mappings persist in localStorage; the session history is ephemeral and clears on reload. The site does not send frames to an LLM.
-
-## Technical architecture
-
-- `index.html`: accessible interface
-- `styles.css`: responsive styling
-- `app.js`: MediaPipe Gesture Recognizer + Face Landmarker inference, overlay, gesture stabilizer, speech, local phrase mappings
-- MediaPipe Tasks Vision package: `@mediapipe/tasks-vision@0.10.34` from jsDelivr CDN
-- Models: official Google-hosted `.task` files
-- Web Speech API: built-in browser speech synthesis
-
-MediaPipe reference: https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer/web_js
-
-## Debugging
-
-- **Permission denied:** allow camera in browser settings and close apps using the webcam.
-- **No speech:** turn on Auto Voice, check your device sound, and use the Speak again button.
-- **Models not loading:** confirm internet access and reload; the CDN and model URLs must be reachable.
-- **No recognized gesture:** make your hand well lit, keep it entirely in frame, try the five built-in gestures only, and hold steady.
-- **Face cues unavailable:** the optional face model may not load on all devices. Hand recognition can still work.
-- **Slow frame rate:** toggle off landmark overlay, close other camera-consuming applications, use a modern browser.
+MediaPipe reference: https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js
